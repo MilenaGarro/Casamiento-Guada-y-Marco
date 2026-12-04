@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Panel Novios — Guada & Marco</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
@@ -371,6 +371,9 @@
     .modal-title{font-family:var(--ff-serif);font-size:26px;font-weight:300;font-style:italic;color:var(--black)}
     .modal-sub{font-size:11px;color:var(--gray);letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
     .modal-close{background:none;border:1px solid var(--cream-border);border-radius:6px;color:var(--gray);font-size:16px;line-height:1;padding:5px 11px;cursor:pointer;flex-shrink:0;transition:all .15s}
+    .modal-hdr-btns{display:flex;align-items:center;gap:6px;flex-shrink:0}
+    .wa-modal-btn{background:none;border:1px solid #d0f0da;border-radius:6px;color:#25D366;padding:5px 8px;cursor:pointer;display:none;align-items:center;transition:all .15s}
+    .wa-modal-btn:hover{background:#f0fbf3;border-color:#25D366}
     .modal-close:hover{border-color:var(--charcoal);color:var(--black)}
     .modal-body{padding:24px;display:flex;flex-direction:column;gap:14px}
     .modal-rule{height:1px;background:var(--cream-border);margin:2px 0}
@@ -395,6 +398,8 @@
     .btn-pri{background:var(--burgundy);border:1px solid var(--burgundy);border-radius:6px;color:#fff;font-family:var(--ff-sans);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:10px 18px;cursor:pointer;transition:all .15s}
     .btn-pri:hover{background:var(--burgundy-lt)}
     .btn-pri:disabled{opacity:.5;cursor:default}
+    .btn-danger{background:none;border:1px solid rgba(220,38,38,.3);border-radius:6px;color:rgba(220,38,38,.7);font-family:var(--ff-sans);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:10px 18px;cursor:pointer;transition:all .15s;margin-right:auto}
+    .btn-danger:hover{background:rgba(220,38,38,.06);border-color:rgba(220,38,38,.6);color:rgb(220,38,38)}
     .comp-row{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
     .comp-row input[type=checkbox]{display:none}
     .comp-box{width:18px;height:18px;border:1px solid var(--cream-border);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;color:transparent;background:#fff}
@@ -408,6 +413,65 @@
     #toast.show{transform:translateX(-50%) translateY(0)}
     #toast.err{background:#C62828}
     #toast.ok{background:var(--verde)}
+
+    /* ══ WA ROW BTN ══ */
+    /* MENSAJITOS MURAL */
+    .mural-wrap{flex:1;overflow-y:auto;overflow-x:hidden;background:#EDE8E0;padding:28px 16px 48px;position:relative}
+    .mural-wrap::-webkit-scrollbar{width:4px}
+    .mural-wrap::-webkit-scrollbar-thumb{background:rgba(107,26,42,.2);border-radius:2px}
+    .mural-grid{columns:2 160px;column-gap:14px;orphans:1;widows:1}
+    @media(min-width:600px){.mural-grid{columns:3 180px;column-gap:18px}}
+    @media(min-width:900px){.mural-grid{columns:4 200px;column-gap:20px}}
+    /* Note sizes */
+    .msg-note{break-inside:avoid;display:inline-block;width:100%;margin-bottom:14px;position:relative;cursor:default;transition:transform .22s ease,box-shadow .22s ease}
+    .msg-note:hover{transform:rotate(0deg) scale(1.04)!important;box-shadow:0 14px 36px rgba(26,26,26,.22)!important;z-index:20}
+    .msg-note-inner{border-radius:2px;box-shadow:2px 4px 14px rgba(26,26,26,.14),0 1px 3px rgba(26,26,26,.1);position:relative;padding-top:18px}
+    /* PIN — real thumbtack shape */
+    .msg-note-inner::before{content:'';position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:18px;height:18px;background:radial-gradient(circle at 38% 38%,#e8c96a,#b8902a);border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.35),inset 0 -1px 2px rgba(0,0,0,.2)}
+    .msg-note-inner::after{content:'';position:absolute;top:4px;left:50%;transform:translateX(-50%);width:4px;height:14px;background:linear-gradient(to bottom,#c4a040,#8a6a1a);border-radius:0 0 2px 2px;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+    .msg-note-pad{padding:12px 18px 18px}
+    .msg-note-name{font-family:'Caveat',cursive;font-weight:600;color:var(--burgundy);margin-bottom:6px;line-height:1.1}
+    .msg-note-rule{width:100%;height:1px;margin:6px 0 10px;opacity:.2;border:none;border-top:1px solid var(--burgundy)}
+    .msg-note-body{font-family:'Caveat',cursive;font-weight:400;color:#2a2a2a;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+    .msg-note-date{font-family:'Caveat',cursive;color:rgba(26,26,26,.32);margin-top:10px;text-align:right}
+    /* Size variants */
+    .note-sm .msg-note-pad{padding:10px 16px 14px}
+    .note-sm .msg-note-name{font-size:15px}
+    .note-sm .msg-note-body{font-size:14px}
+    .note-sm .msg-note-date{font-size:11px}
+    .note-md .msg-note-name{font-size:17px}
+    .note-md .msg-note-body{font-size:16px}
+    .note-md .msg-note-date{font-size:12px}
+    .note-lg .msg-note-name{font-size:20px}
+    .note-lg .msg-note-body{font-size:18px}
+    .note-lg .msg-note-date{font-size:13px}
+    /* Rotations */
+    .rot-m3{transform:rotate(-3.5deg)} .rot-m2{transform:rotate(-2deg)} .rot-m1{transform:rotate(-1deg)}
+    .rot-p1{transform:rotate(1deg)}   .rot-p2{transform:rotate(2.2deg)}  .rot-p3{transform:rotate(3.5deg)} .rot-0{transform:rotate(.3deg)}
+    /* Paper colors */
+    .paper-0{background:#FFFDF5} .paper-1{background:#FFF3F5} .paper-2{background:#F3FBF5}
+    .paper-3{background:#FFF8EE} .paper-4{background:#F5F3FF} .paper-5{background:#F3FBF8}
+    .msg-empty{text-align:center;padding:64px 0;color:var(--gray-lt);font-size:16px;font-family:'Caveat',cursive}
+    /* NOTE LIGHTBOX */
+    .note-cursor{cursor:pointer}
+    #note-lightbox{display:none;position:fixed;inset:0;z-index:9000;align-items:center;justify-content:center;padding:24px}
+    #note-lightbox.lbx-open{display:flex}
+    #note-lbx-bg{position:absolute;inset:0;background:rgba(0,0,0,0);transition:background .3s ease}
+    #note-lbx-bg.lbx-in{background:rgba(0,0,0,.8)}
+    #note-lbx-card{position:relative;max-width:min(92vw,560px);width:100%;transform:scale(.6);opacity:0;transition:transform .32s cubic-bezier(.34,1.4,.64,1),opacity .28s ease}
+    #note-lbx-card.lbx-in{transform:scale(1);opacity:1}
+    #note-lbx-close{position:absolute;top:-16px;right:-16px;width:32px;height:32px;border-radius:50%;background:#fff;border:none;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;font-size:14px;color:#1A1A1A;display:flex;align-items:center;justify-content:center;z-index:1;opacity:0;transition:opacity .2s .15s}
+    #note-lbx-card.lbx-in #note-lbx-close{opacity:1}
+    #note-lbx-inner{border-radius:3px;padding-top:28px;box-shadow:0 24px 64px rgba(0,0,0,.45);position:relative}
+    #note-lbx-inner::before{content:'';position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:24px;height:24px;background:radial-gradient(circle at 38% 38%,#e8c96a,#b8902a);border-radius:50%;box-shadow:0 3px 8px rgba(0,0,0,.4),inset 0 -1px 2px rgba(0,0,0,.2)}
+    #note-lbx-inner::after{content:'';position:absolute;top:8px;left:50%;transform:translateX(-50%);width:5px;height:18px;background:linear-gradient(to bottom,#c4a040,#8a6a1a);border-radius:0 0 3px 3px;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+    #note-lbx-pad{padding:18px 32px 32px}
+    #note-lbx-name{font-family:'Caveat',cursive;font-size:clamp(22px,5vw,32px);font-weight:600;color:var(--burgundy);margin-bottom:10px;line-height:1.1}
+    #note-lbx-rule{width:100%;height:1px;margin:8px 0 14px;opacity:.2;border:none;border-top:1px solid var(--burgundy)}
+    #note-lbx-body{font-family:'Caveat',cursive;font-size:clamp(20px,4.5vw,28px);font-weight:400;color:#2a2a2a;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+    #note-lbx-date{font-family:'Caveat',cursive;font-size:clamp(13px,3vw,16px);color:rgba(26,26,26,.35);margin-top:16px;text-align:right}
+    .wa-row-btn{background:none;border:none;cursor:pointer;color:#25D366;padding:3px;border-radius:4px;display:inline-flex;align-items:center;vertical-align:middle;opacity:.7;transition:opacity .15s}
+    .wa-row-btn:hover{opacity:1}
 
     /* ══ MENORES ══ */
     .minor-stat{display:flex;align-items:center;gap:14px;padding:10px 24px 0;flex-shrink:0}
@@ -576,7 +640,12 @@
         <div class="modal-title" id="edit-title">Nombre</div>
         <div class="modal-sub" id="edit-sub">Invitado</div>
       </div>
-      <button class="modal-close" onclick="closeModal('edit-overlay')">✕</button>
+      <div class="modal-hdr-btns">
+        <button class="wa-modal-btn" id="edit-wa-btn" onclick="sendWaFromModal()" title="Enviar WhatsApp">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.124.555 4.118 1.528 5.845L0 24l6.335-1.508A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.006-1.368l-.36-.214-3.726.976.994-3.63-.235-.374A9.817 9.817 0 012.182 12C2.182 6.578 6.578 2.182 12 2.182S21.818 6.578 21.818 12 17.422 21.818 12 21.818z"/></svg>
+        </button>
+        <button class="modal-close" onclick="closeModal('edit-overlay')">✕</button>
+      </div>
     </div>
     <div class="modal-body">
       <div class="frow">
@@ -591,6 +660,7 @@
         </select>
       </div>
       <div class="fg"><label class="fl">Restricción alimentaria</label><input class="fi" type="text" id="edit-diet" placeholder="Ninguna"/></div>
+      <div class="fg"><label class="fl">WhatsApp</label><input class="fi" type="tel" id="edit-whatsapp" placeholder="Ej: 541155556666 (con código de país)"/></div>
       <div class="modal-rule"></div>
       <label class="comp-row">
         <input type="checkbox" id="edit-es-menor" onchange="toggleMenor('edit',this.checked)"/>
@@ -611,11 +681,29 @@
       </label>
       <div class="comp-block" id="edit-comp" style="display:none">
         <p class="comp-block-title">Acompañante</p>
-        <div class="frow">
-          <div class="fg"><label class="fl">Nombre</label><input class="fi" type="text" id="edit-comp-nombre" placeholder="Nombre"/></div>
-          <div class="fg"><label class="fl">Apellido</label><input class="fi" type="text" id="edit-comp-apellido" placeholder="Apellido"/></div>
+        <!-- Chip: acompañante ya seleccionado -->
+        <div id="edit-comp-chip-row" class="comp-chip-row" style="display:none;">
+          <div class="comp-chip" id="edit-comp-chip">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <span id="edit-comp-chip-name"></span>
+            <button type="button" onclick="clearCompSelection('edit')" title="Quitar">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="comp-chip-diet">
+            <label class="fl">Restricción alimentaria</label>
+            <input class="fi" type="text" id="edit-comp-diet" placeholder="Ninguna"/>
+          </div>
         </div>
-        <div class="fg"><label class="fl">Restricción</label><input class="fi" type="text" id="edit-comp-diet" placeholder="Ninguna"/></div>
+        <!-- Búsqueda: cuando no hay acompañante seleccionado -->
+        <div id="edit-comp-search-block">
+          <div class="comp-search-wrap" id="edit-comp-search-wrap">
+            <input class="fi" type="text" id="edit-comp-search" placeholder="Buscar invitado por nombre…"
+              autocomplete="off" oninput="onCompSearch('edit',this.value)"/>
+            <div class="comp-spinner"></div>
+          </div>
+          <div class="comp-results" id="edit-comp-results"></div>
+        </div>
       </div>
       <div class="modal-rule"></div>
       <div class="fg">
@@ -627,6 +715,7 @@
       </div>
     </div>
     <div class="modal-footer">
+      <button class="btn-danger" onclick="deleteGuest()">Eliminar</button>
       <button class="btn-sec" onclick="closeModal('edit-overlay')">Cancelar</button>
       <button class="btn-pri" id="edit-save-btn" onclick="saveEdit()">Guardar cambios</button>
     </div>
@@ -653,6 +742,7 @@
         </select>
       </div>
       <div class="fg"><label class="fl">Restricción alimentaria</label><input class="fi" type="text" id="add-diet" placeholder="Dejar en blanco si no tiene"/></div>
+      <div class="fg"><label class="fl">WhatsApp</label><input class="fi" type="tel" id="add-whatsapp" placeholder="Ej: 541155556666 (con código de país)"/></div>
       <div class="modal-rule"></div>
       <label class="comp-row">
         <input type="checkbox" id="add-es-menor" onchange="toggleMenor('add',this.checked)"/>
@@ -672,11 +762,27 @@
       </label>
       <div class="comp-block" id="add-comp" style="display:none">
         <p class="comp-block-title">Acompañante</p>
-        <div class="frow">
-          <div class="fg"><label class="fl">Nombre *</label><input class="fi" type="text" id="add-comp-nombre" placeholder="Nombre"/></div>
-          <div class="fg"><label class="fl">Apellido *</label><input class="fi" type="text" id="add-comp-apellido" placeholder="Apellido"/></div>
+        <div id="add-comp-chip-row" class="comp-chip-row" style="display:none;">
+          <div class="comp-chip" id="add-comp-chip">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <span id="add-comp-chip-name"></span>
+            <button type="button" onclick="clearCompSelection('add')" title="Quitar">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="comp-chip-diet">
+            <label class="fl">Restricción alimentaria</label>
+            <input class="fi" type="text" id="add-comp-diet" placeholder="Ninguna"/>
+          </div>
         </div>
-        <div class="fg"><label class="fl">Restricción</label><input class="fi" type="text" id="add-comp-diet" placeholder="Ninguna"/></div>
+        <div id="add-comp-search-block">
+          <div class="comp-search-wrap" id="add-comp-search-wrap">
+            <input class="fi" type="text" id="add-comp-search" placeholder="Buscar invitado por nombre…"
+              autocomplete="off" oninput="onCompSearch('add',this.value)"/>
+            <div class="comp-spinner"></div>
+          </div>
+          <div class="comp-results" id="add-comp-results"></div>
+        </div>
       </div>
     </div>
     <div class="modal-footer">
@@ -709,6 +815,11 @@
         <div class="sb-item" id="nav-mesas" onclick="switchSection('mesas',this)" title="Gestión de Mesas">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/><path d="M9 10v11M15 7v7"/><path d="M3 7h12M9 17h12"/></svg>
           <span class="sb-item-text">Gestión de Mesas</span>
+        </div>
+        <div class="sb-item" id="nav-mensajitos" onclick="switchSection('mensajitos',this)" title="Mensajitos">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          <span class="sb-item-text">Mensajitos</span>
+          <span class="sb-badge" id="badge-mensajitos" style="display:none"></span>
         </div>
       </nav>
       <div class="sb-footer">
@@ -883,6 +994,25 @@
       </div>
     </div>
 
+    <!-- ── MENSAJITOS ── -->
+    <div class="section" id="sec-mensajitos">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="topbar-ham" onclick="toggleSidebar()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <span class="topbar-title">Mensajitos de los invitados</span>
+        </div>
+      </div>
+      <div class="mural-wrap">
+        <div id="mensajitos-loading" style="display:flex;align-items:center;gap:9px;color:var(--gray);font-size:12px;padding:20px 0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="animation:spin 1s linear infinite"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+          Cargando mensajes…
+        </div>
+        <div class="mural-grid" id="mensajitos-list"></div>
+      </div>
+    </div>
+
   </div>
 </div>
 
@@ -922,6 +1052,7 @@ function switchSection(id,el){
   document.getElementById('sec-'+id).classList.add('active');
   if(el)el.classList.add('active');
   if(id==='mesas')loadMesas();
+  if(id==='mensajitos')loadMensajitos();
   closeSidebar();
 }
 
@@ -935,7 +1066,7 @@ async function load(){
   const btn=document.getElementById('btn-refresh');
   if(btn)btn.classList.add('spinning');
   const{data,error}=await db.from('invitados')
-    .select('id,nombre,apellido,asistencia_status,indicaciones_alimentarias,rsvp_at,acompanante_id,es_menor,adulto_responsable_id')
+    .select('id,nombre,apellido,asistencia_status,indicaciones_alimentarias,rsvp_at,acompanante_id,es_menor,adulto_responsable_id,whatsapp')
     .order('apellido',{ascending:true});
   if(btn)btn.classList.remove('spinning');
   if(error){document.getElementById('tbody').innerHTML='<tr class="empty-row"><td colspan="6">Error al cargar datos.</td></tr>';return;}
@@ -1045,13 +1176,14 @@ function render(){
       const diet=g.indicaciones_alimentarias?esc(g.indicaciones_alimentarias):'<span style="color:var(--gray-lt)">—</span>';
       const fecha=g.rsvp_at?new Date(g.rsvp_at).toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'}):'<span style="color:var(--gray-lt)">—</span>';
       const menorBadge=g.es_menor?'<span class="badge-menor">👶 menor</span>':'';
+      const waBtn=g.whatsapp?`<button class="wa-row-btn" onclick="event.stopPropagation();sendWa('${g.id}')" title="Enviar WhatsApp"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.126 1.533 5.86L.057 23.885l6.186-1.456A11.933 11.933 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.034-1.388l-.361-.214-3.741.981.998-3.648-.235-.374A9.818 9.818 0 1112 21.818z"/></svg></button>`:'';
       return`<tr onclick="openEditModal('${g.id}')">
         <td class="td-name">${esc(g.apellido)}, ${esc(g.nombre)}${menorBadge}</td>
         <td><span class="badge ${bcl}">${btx}</span></td>
         <td class="td-diet col-diet">${diet}</td>
         <td class="col-comp" style="font-size:13px;color:var(--gray)">${comp}</td>
         <td class="td-date col-date">${fecha}</td>
-        <td style="text-align:right;color:var(--gray-lt);font-size:16px">›</td>
+        <td style="text-align:right">${waBtn}<span style="color:var(--gray-lt);font-size:16px;margin-left:4px">›</span></td>
       </tr>`;
     }).join('');
   }
@@ -1082,12 +1214,23 @@ function openEditModal(id){
   document.getElementById('edit-apellido').value=g.apellido||'';
   document.getElementById('edit-status').value=g.asistencia_status||'pendiente';
   document.getElementById('edit-diet').value=g.indicaciones_alimentarias||'';
+  document.getElementById('edit-whatsapp').value=g.whatsapp||'';
+  const waModalBtn=document.getElementById('edit-wa-btn');
+  if(waModalBtn)waModalBtn.style.display=g.whatsapp?'flex':'none';
   const comp=g.acompanante_id?all.find(x=>x.id===g.acompanante_id):null;
+  selectedCompEdit = comp ? {id:comp.id,nombre:comp.nombre,apellido:comp.apellido} : null;
   document.getElementById('edit-has-comp').checked=!!comp;
   document.getElementById('edit-comp').style.display=comp?'flex':'none';
-  document.getElementById('edit-comp-nombre').value=comp?.nombre||'';
-  document.getElementById('edit-comp-apellido').value=comp?.apellido||'';
-  document.getElementById('edit-comp-diet').value=comp?.indicaciones_alimentarias||'';
+  if(comp){
+    document.getElementById('edit-comp-chip-name').textContent=comp.nombre+' '+comp.apellido;
+    document.getElementById('edit-comp-diet').value=comp.indicaciones_alimentarias||'';
+    document.getElementById('edit-comp-chip-row').style.display='flex';
+    document.getElementById('edit-comp-search-block').style.display='none';
+  } else {
+    document.getElementById('edit-comp-chip-row').style.display='none';
+    document.getElementById('edit-comp-search-block').style.display='block';
+    document.getElementById('edit-comp-search').value='';
+  }
   // Menor
   const esMenor=!!g.es_menor;
   document.getElementById('edit-es-menor').checked=esMenor;
@@ -1106,6 +1249,63 @@ function openEditModal(id){
   document.getElementById('edit-save-btn').textContent='Guardar cambios';
   openModal('edit-overlay');
 }
+
+/* ——— TYPEAHEAD ACOMPAÑANTE (dashboard) ——— */
+let selectedCompEdit = null;   // { id, nombre, apellido }
+let selectedCompAdd  = null;
+let compSearchTimer  = {};
+
+function onCompSearch(prefix, val) {
+  clearTimeout(compSearchTimer[prefix]);
+  const results = document.getElementById(prefix+'-comp-results');
+  if (val.trim().length < 2) { results.innerHTML=''; results.classList.remove('visible'); return; }
+  compSearchTimer[prefix] = setTimeout(() => searchComp(prefix, val.trim()), 280);
+}
+
+async function searchComp(prefix, q) {
+  const wrap = document.getElementById(prefix+'-comp-search-wrap');
+  const results = document.getElementById(prefix+'-comp-results');
+  wrap.classList.add('loading');
+  const excludeId = prefix === 'edit' ? (editingGuest?.id || null) : null;
+  const { data, error } = await db.from('invitados')
+    .select('id,nombre,apellido')
+    .or(`nombre.ilike.%${q}%,apellido.ilike.%${q}%`)
+    .limit(5);
+  wrap.classList.remove('loading');
+  if (error || !data) { results.innerHTML='<div class="comp-result-empty">Error al buscar.</div>'; results.classList.add('visible'); return; }
+  const filtered = data.filter(g => g.id !== excludeId && !g.acompanante_id);
+  if (!filtered.length) { results.innerHTML='<div class="comp-result-empty">Sin resultados.</div>'; results.classList.add('visible'); return; }
+  results.innerHTML = filtered.map(g => `
+    <div class="comp-result-item" onclick="selectComp('${prefix}',${JSON.stringify(g).replace(/"/g,'&quot;')})">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      ${esc(g.apellido)}, ${esc(g.nombre)}
+    </div>`).join('');
+  results.classList.add('visible');
+}
+
+function selectComp(prefix, guest) {
+  if (prefix === 'edit') selectedCompEdit = guest;
+  else selectedCompAdd = guest;
+  document.getElementById(prefix+'-comp-chip-name').textContent = guest.nombre+' '+guest.apellido;
+  // Pre-cargar dietary si ya tiene
+  const existing = all.find(g => g.id === guest.id);
+  if (existing?.indicaciones_alimentarias) document.getElementById(prefix+'-comp-diet').value = existing.indicaciones_alimentarias;
+  document.getElementById(prefix+'-comp-chip-row').style.display = 'flex';
+  document.getElementById(prefix+'-comp-search-block').style.display = 'none';
+  document.getElementById(prefix+'-comp-results').classList.remove('visible');
+}
+
+function clearCompSelection(prefix) {
+  if (prefix === 'edit') selectedCompEdit = null;
+  else selectedCompAdd = null;
+  document.getElementById(prefix+'-comp-chip-row').style.display = 'none';
+  document.getElementById(prefix+'-comp-search-block').style.display = 'block';
+  document.getElementById(prefix+'-comp-search').value = '';
+  document.getElementById(prefix+'-comp-results').innerHTML = '';
+  document.getElementById(prefix+'-comp-results').classList.remove('visible');
+  document.getElementById(prefix+'-comp-diet').value = '';
+}
+
 function toggleComp(prefix,checked){document.getElementById(prefix+'-comp').style.display=checked?'flex':'none';}
 function toggleMenor(prefix,checked){document.getElementById(prefix+'-menor-block').style.display=checked?'flex':'none';}
 function fillAdultoSelect(selectId,currentId,excludeId){
@@ -1127,23 +1327,28 @@ async function saveEdit(){
   const apellido=document.getElementById('edit-apellido').value.trim();
   if(!nombre||!apellido){showToast('Completá nombre y apellido.','err');btn.disabled=false;btn.textContent='Guardar cambios';return;}
   const hasComp=document.getElementById('edit-has-comp').checked;
-  const cNombre=document.getElementById('edit-comp-nombre').value.trim();
-  const cApellido=document.getElementById('edit-comp-apellido').value.trim();
-  if(hasComp&&(!cNombre||!cApellido)){showToast('Completá datos del acompañante.','err');btn.disabled=false;btn.textContent='Guardar cambios';return;}
+  if(hasComp&&!selectedCompEdit){showToast('Seleccioná un acompañante de la lista.','err');btn.disabled=false;btn.textContent='Guardar cambios';return;}
   const existComp=editingGuest.acompanante_id?all.find(x=>x.id===editingGuest.acompanante_id):null;
   const esMenor=document.getElementById('edit-es-menor').checked;
   const adultoId=esMenor?(document.getElementById('edit-adulto-id').value||null):null;
-  const payload={nombre,apellido,asistencia_status:document.getElementById('edit-status').value,indicaciones_alimentarias:document.getElementById('edit-diet').value.trim()||null,es_menor:esMenor,adulto_responsable_id:adultoId};
-  if(hasComp){
-    if(existComp){
-      await db.from('invitados').update({nombre:cNombre,apellido:cApellido,indicaciones_alimentarias:document.getElementById('edit-comp-diet').value.trim()||null}).eq('id',existComp.id);
-      const ci=all.findIndex(x=>x.id===existComp.id);if(ci>=0)Object.assign(all[ci],{nombre:cNombre,apellido:cApellido,indicaciones_alimentarias:document.getElementById('edit-comp-diet').value.trim()||null});
-    }else{
-      const{data:nc}=await db.from('invitados').insert({nombre:cNombre,apellido:cApellido,asistencia_status:'pendiente',indicaciones_alimentarias:document.getElementById('edit-comp-diet').value.trim()||null,acompanante_id:editingGuest.id}).select().single();
-      if(nc){payload.acompanante_id=nc.id;all.push(nc);}
+  const payload={nombre,apellido,asistencia_status:document.getElementById('edit-status').value,indicaciones_alimentarias:document.getElementById('edit-diet').value.trim()||null,es_menor:esMenor,adulto_responsable_id:adultoId,whatsapp:document.getElementById('edit-whatsapp').value.trim()||null};
+  if(hasComp&&selectedCompEdit){
+    const diet=document.getElementById('edit-comp-diet').value.trim()||null;
+    // Si cambió el acompañante, desvincular el anterior
+    if(existComp&&existComp.id!==selectedCompEdit.id){
+      await db.from('invitados').delete().eq('id',existComp.id);
+      const ci=all.findIndex(x=>x.id===existComp.id);if(ci>=0)all.splice(ci,1);
     }
-  }else{
-    if(existComp){await db.from('invitados').update({acompanante_id:null}).eq('id',existComp.id);const ci=all.findIndex(x=>x.id===existComp.id);if(ci>=0)all[ci].acompanante_id=null;}
+    // Vincular el nuevo
+    await db.from('invitados').update({acompanante_id:editingGuest.id,indicaciones_alimentarias:diet}).eq('id',selectedCompEdit.id);
+    payload.acompanante_id=selectedCompEdit.id;
+    const si=all.findIndex(x=>x.id===selectedCompEdit.id);if(si>=0)Object.assign(all[si],{acompanante_id:editingGuest.id,indicaciones_alimentarias:diet});
+  }else if(!hasComp){
+    if(existComp){
+      // Borrar el acompañante de la DB
+      await db.from('invitados').delete().eq('id',existComp.id);
+      const ci=all.findIndex(x=>x.id===existComp.id);if(ci>=0)all.splice(ci,1);
+    }
     payload.acompanante_id=null;
   }
   const{error}=await db.from('invitados').update(payload).eq('id',editingGuest.id);
@@ -1156,10 +1361,23 @@ async function saveEdit(){
   // Si la sección de mesas está activa, re-renderizar
   if(document.getElementById('sec-mesas')?.classList.contains('active'))renderMesas();
 }
+async function deleteGuest(){
+  if(!editingGuest)return;
+  if(!confirm(`¿Eliminar a ${editingGuest.nombre} ${editingGuest.apellido}? Esta acción no se puede deshacer.`))return;
+  const {error}=await db.from('invitados').delete().eq('id',editingGuest.id);
+  if(error){showToast('Error al eliminar.','err');return;}
+  closeModal('edit-overlay');
+  showToast('Invitado eliminado.','ok');
+  await load();
+}
 function copyLink(){navigator.clipboard.writeText(document.getElementById('edit-link').value).then(()=>showToast('Link copiado ✓','ok'));}
 
 function openAddModal(){
-  ['add-nombre','add-apellido','add-diet','add-comp-nombre','add-comp-apellido','add-comp-diet'].forEach(id=>{document.getElementById(id).value='';});
+  ['add-nombre','add-apellido','add-diet','add-whatsapp','add-comp-diet'].forEach(id=>{document.getElementById(id).value=''});
+  selectedCompAdd=null;
+  document.getElementById('add-comp-chip-row').style.display='none';
+  document.getElementById('add-comp-search-block').style.display='block';
+  document.getElementById('add-comp-search').value='';
   document.getElementById('add-status').value='pendiente';
   document.getElementById('add-has-comp').checked=false;
   document.getElementById('add-comp').style.display='none';
@@ -1176,16 +1394,19 @@ async function saveAdd(){
   const apellido=document.getElementById('add-apellido').value.trim();
   if(!nombre||!apellido){showToast('Nombre y apellido son obligatorios.','err');btn.disabled=false;btn.textContent='Agregar invitado';return;}
   const hasComp=document.getElementById('add-has-comp').checked;
-  const cNombre=document.getElementById('add-comp-nombre').value.trim();
-  const cApellido=document.getElementById('add-comp-apellido').value.trim();
-  if(hasComp&&(!cNombre||!cApellido)){showToast('Completá datos del acompañante.','err');btn.disabled=false;btn.textContent='Agregar invitado';return;}
+  if(hasComp&&!selectedCompAdd){showToast('Seleccioná un acompañante de la lista.','err');btn.disabled=false;btn.textContent='Agregar invitado';return;}
   const addEsMenor=document.getElementById('add-es-menor').checked;
   const addAdultoId=addEsMenor?(document.getElementById('add-adulto-id').value||null):null;
-  const{data:g1,error:e1}=await db.from('invitados').insert({nombre,apellido,asistencia_status:document.getElementById('add-status').value,indicaciones_alimentarias:document.getElementById('add-diet').value.trim()||null,es_menor:addEsMenor,adulto_responsable_id:addAdultoId}).select().single();
+  const{data:g1,error:e1}=await db.from('invitados').insert({nombre,apellido,asistencia_status:document.getElementById('add-status').value,indicaciones_alimentarias:document.getElementById('add-diet').value.trim()||null,es_menor:addEsMenor,adulto_responsable_id:addAdultoId,whatsapp:document.getElementById('add-whatsapp').value.trim()||null}).select().single();
   if(e1){showToast('Error al agregar.','err');btn.disabled=false;btn.textContent='Agregar invitado';return;}
-  if(hasComp){
-    const{data:g2}=await db.from('invitados').insert({nombre:cNombre,apellido:cApellido,asistencia_status:'pendiente',indicaciones_alimentarias:document.getElementById('add-comp-diet').value.trim()||null,acompanante_id:g1.id}).select().single();
-    if(g2){await db.from('invitados').update({acompanante_id:g2.id}).eq('id',g1.id);g1.acompanante_id=g2.id;all.push(g1,g2);showToast(nombre+' y '+cNombre+' agregados ✓','ok');}
+  if(hasComp&&selectedCompAdd){
+    const diet=document.getElementById('add-comp-diet').value.trim()||null;
+    await db.from('invitados').update({acompanante_id:g1.id,indicaciones_alimentarias:diet}).eq('id',selectedCompAdd.id);
+    g1.acompanante_id=selectedCompAdd.id;
+    const si=all.findIndex(x=>x.id===selectedCompAdd.id);
+    if(si>=0)Object.assign(all[si],{acompanante_id:g1.id,indicaciones_alimentarias:diet});
+    all.push(g1);
+    showToast(nombre+' vinculado con '+selectedCompAdd.nombre+' ✓','ok');
   }else{all.push(g1);showToast(nombre+' '+apellido+' agregado ✓','ok');}
   closeModal('add-overlay');updateKPIs();applyFilters();
 }
@@ -1213,6 +1434,23 @@ function openKpiGuest(id){closeModal('kpi-overlay');setTimeout(()=>openEditModal
 
 function openModal(id){document.getElementById(id).classList.add('open');document.body.style.overflow='hidden';}
 function closeModal(id){document.getElementById(id).classList.remove('open');document.body.style.overflow='';}
+
+/* ══════════ WA PER GUEST ══════════ */
+function getInvLink(g){
+  const idx=window.location.pathname.replace('dashboard.html','index.html');
+  return`${window.location.origin}${idx}?id=${g.id}`;
+}
+function buildWaMsg(g){
+  return encodeURIComponent(`Hola ${g.nombre}! Te queremos invitar a nuestro casamiento, esperamos verte ahi! ${getInvLink(g)} Guada & Marco`);
+}
+function sendWaFromModal(){
+  if(editingGuest)sendWa(editingGuest.id);
+}
+function sendWa(gid){
+  const g=all.find(x=>x.id===gid);
+  if(!g||!g.whatsapp)return;
+  window.open(`https://wa.me/${g.whatsapp.replace(/\D/g,'')}?text=${buildWaMsg(g)}`,'_blank');
+}
 
 function exportCSV(){
   const byId=Object.fromEntries(all.map(g=>[g.id,g]));
@@ -1622,6 +1860,93 @@ document.getElementById('mesa-modal').addEventListener('click',e=>{
 
 /* ══ BOOT ══ */
 load();
+
+/* ══ MENSAJITOS ══ */
+
+let mensajitosLoaded=false;
+async function loadMensajitos(){
+  if(mensajitosLoaded)return;
+  document.getElementById('mensajitos-loading').style.display='flex';
+  document.getElementById('mensajitos-list').innerHTML='';
+  let data=null,error=null;
+  try{
+    const res=await db.from('mensajes')
+      .select('id,mensaje,created_at,invitado:invitado_id(nombre,apellido)')
+      .order('created_at',{ascending:false});
+    data=res.data;error=res.error;
+  }catch(e){error=e;}
+  document.getElementById('mensajitos-loading').style.display='none';
+  mensajitosLoaded=true;
+  if(error||!data||!data.length){
+    document.getElementById('mensajitos-list').innerHTML='<div class="msg-empty">Todavía no hay mensajes 💌</div>';
+    return;
+  }
+  const badge=document.getElementById('badge-mensajitos');
+  if(badge){badge.textContent=data.length;badge.style.display='inline-flex';}
+  const rots=['rot-m3','rot-m2','rot-m1','rot-0','rot-p1','rot-p2','rot-p3'];
+  const sizes=['note-sm','note-sm','note-md','note-md','note-lg','note-sm','note-md'];
+  document.getElementById('mensajitos-list').innerHTML=data.map((m,i)=>{
+    const nombre=m.invitado?(m.invitado.nombre+' '+m.invitado.apellido):'Anónimo';
+    const fecha=new Date(m.created_at).toLocaleDateString('es-AR',{day:'2-digit',month:'long'});
+    const rot=rots[i%rots.length];
+    const paper='paper-'+(i%6);
+    const size=sizes[i%sizes.length];
+    return`<div class="msg-note ${rot} ${size} note-cursor" onclick="openLightbox(this)">
+      <div class="msg-note-inner ${paper}">
+        <div class="msg-note-pad">
+          <div class="msg-note-name">${esc(nombre)}</div>
+          <hr class="msg-note-rule"/>
+          <div class="msg-note-body">${esc(m.mensaje)}</div>
+          <div class="msg-note-date">${fecha}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ---- NOTE LIGHTBOX ---- */
+function openLightbox(noteEl){
+  // Read content from the clicked note
+  const inner=noteEl.querySelector('.msg-note-inner,[id="note-lbx-inner"]');
+  const paperClass=Array.from(noteEl.querySelector('[class*="msg-note-inner"],.msg-note-inner')?.classList||[]).find(c=>c.startsWith('paper-'))||'paper-0';
+  const pad=noteEl.querySelector('.msg-note-pad')||noteEl.querySelector('.msg-note-inner');
+  const nombre=(noteEl.querySelector('.msg-note-name')||{}).innerHTML||'';
+  const msg=(noteEl.querySelector('.msg-note-body')||{}).innerHTML||'';
+  const fecha=(noteEl.querySelector('.msg-note-date')||{}).innerHTML||'';
+
+  const lb=document.getElementById('note-lightbox');
+  const bg=document.getElementById('note-lbx-bg');
+  const card=document.getElementById('note-lbx-card');
+  const lbxInner=document.getElementById('note-lbx-inner');
+
+  document.getElementById('note-lbx-name').innerHTML=nombre;
+  document.getElementById('note-lbx-body').innerHTML=msg;
+  document.getElementById('note-lbx-date').innerHTML=fecha;
+
+  // apply same paper color class
+  lbxInner.className='';
+  lbxInner.id='note-lbx-inner';
+  if(paperClass) lbxInner.classList.add(paperClass);
+
+  lb.classList.add('lbx-open');
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      bg.classList.add('lbx-in');
+      card.classList.add('lbx-in');
+    });
+  });
+  document.addEventListener('keydown',lbxKeyClose);
+}
+function closeLightbox(){
+  const lb=document.getElementById('note-lightbox');
+  const bg=document.getElementById('note-lbx-bg');
+  const card=document.getElementById('note-lbx-card');
+  bg.classList.remove('lbx-in');
+  card.classList.remove('lbx-in');
+  setTimeout(()=>{lb.classList.remove('lbx-open');},340);
+  document.removeEventListener('keydown',lbxKeyClose);
+}
+function lbxKeyClose(e){if(e.key==='Escape')closeLightbox();}
 </script>
 </body>
 </html>

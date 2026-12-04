@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -728,17 +727,18 @@
     footer {
       background: var(--black);
       border-top: 1px solid var(--verde);
-      padding: 48px 24px;
+      padding: 28px 24px;
       text-align: center;
     }
 
     .footer-names {
       font-family: var(--ff-serif);
-      font-size: 28px;
+      font-size: 42px;
       font-weight: 300;
       font-style: italic;
       color: var(--white);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+      line-height: 1;
     }
 
     .footer-date {
@@ -1053,10 +1053,63 @@
       </svg>
     </div>
     <p class="info-card-label">Dress Code</p>
-    <h3 class="info-card-title">Elegante Formal</h3>
+    <h3 class="info-card-title">Elegante Sport</h3>
 
   </div>
 
+  <!-- REGALO -->
+  <div class="info-card reveal" onclick="openGiftModal()" style="cursor:pointer;">
+    <div class="info-card-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 12 20 22 4 22 4 12"/>
+        <rect x="2" y="7" width="20" height="5"/>
+        <line x1="12" y1="22" x2="12" y2="7"/>
+        <path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/>
+        <path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/>
+      </svg>
+    </div>
+    <p class="info-card-label">¿No sabés qué regalar?</p>
+    <h3 class="info-card-title">Te ayudamos</h3>
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" onclick="openGiftModal(); event.stopPropagation();">
+        Ver opciones
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL REGALO -->
+<div id="gift-modal" style="position:fixed; inset:0; z-index:9000; background:rgba(26,26,26,.55); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; padding:24px; opacity:0; pointer-events:none; transition:opacity .25s ease;">
+  <div style="background:var(--cream); border-radius:24px; max-width:360px; width:100%; padding:48px 36px 40px; text-align:center; position:relative; box-shadow:0 32px 80px rgba(26,26,26,.18);">
+
+    <!-- close -->
+    <button onclick="closeGiftModal()" style="position:absolute; top:18px; right:18px; background:none; border:none; color:var(--gray); font-size:22px; cursor:pointer; line-height:1; padding:4px 8px;">&times;</button>
+
+    <!-- decorative rule -->
+    <div style="width:40px; height:1px; background:var(--gold); margin:0 auto 24px;"></div>
+
+    <!-- title -->
+    <h3 style="font-family:var(--ff-serif); font-size:28px; font-weight:400; font-style:italic; color:var(--burgundy); margin-bottom:16px; line-height:1.2;">Lo más importante es compartir este día juntos.</h3>
+
+    <!-- body -->
+    <p style="font-family:var(--ff-sans); font-size:13px; color:var(--charcoal); line-height:1.75; margin-bottom:28px; opacity:.8;">Si además querés hacernos un detalle, podés hacerlo acá:</p>
+
+    <!-- alias pill -->
+    <div style="display:inline-flex; align-items:center; gap:10px; background:var(--cream-dark); border:1px solid rgba(107,26,42,.15); border-radius:100px; padding:12px 16px 12px 20px;">
+      <span id="alias-text" style="font-family:var(--ff-sans); font-size:13px; font-weight:500; color:var(--burgundy); letter-spacing:.03em; white-space:nowrap;">guada.marco.casamiento</span>
+      <button onclick="copyAlias()" id="copy-btn" title="Copiar alias" style="background:var(--burgundy); border:none; cursor:pointer; color:var(--cream); width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:background .2s;">
+        <svg id="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <rect x="9" y="9" width="13" height="13" rx="2"/>
+          <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+        </svg>
+      </button>
+    </div>
+
+
+    <!-- bottom rule -->
+    <div style="width:40px; height:1px; background:var(--gold); margin:28px auto 0;"></div>
+  </div>
 </div>
 
 <!-- ══════════════════════════════════════
@@ -1068,9 +1121,7 @@
     <p class="section-label reveal">Confirmación</p>
     <h2 class="section-title reveal reveal-delay-1">¿Nos acompañás?</h2>
     <div class="section-rule reveal reveal-delay-1"></div>
-    <p class="section-body reveal reveal-delay-2">
-      Tu respuesta nos ayuda a preparar una noche perfecta para todos. Por favor confirmá tu asistencia antes del <strong style="color:rgba(255,255,255,0.8);">23 de diciembre de 2026</strong>.
-    </p>
+
 
     <!-- Guest banner (shown when link has ?id=) -->
     <div class="guest-banner reveal reveal-delay-3" id="guest-banner" style="display:none; margin-top:28px;">
@@ -1085,7 +1136,6 @@
 
       <!-- ATTENDENCE MAIN GUEST -->
       <div class="form-group">
-        <label class="form-label">¿Asistís? <span class="required">*</span></label>
         <div class="rsvp-radio-group">
           <label class="rsvp-radio-label">
             <input type="radio" name="asistencia" value="asiste" required onchange="handleAttendanceChange(this)"/>
@@ -1124,21 +1174,53 @@
 
       <!-- COMPANION DETAIL FIELDS -->
       <div class="companion-detail-block" id="companion-detail-block">
-        <p class="companion-detail-title" id="companion-detail-title">Datos del acompañante</p>
-        <div class="companion-name-row" id="companion-name-row">
-          <div class="form-group">
-            <label class="form-label">Nombre</label>
-            <input type="text" class="form-input" id="comp-nombre" placeholder="Nombre" />
+        <!-- Chip view: acompañante conocido (en DB) -->
+        <div id="companion-chip-view" style="display:none; flex-direction:column; gap:8px;">
+          <div class="menor-chip" style="width:fit-content;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+            </svg>
+            <span id="companion-chip-name"></span>
           </div>
-          <div class="form-group">
-            <label class="form-label">Apellido</label>
-            <input type="text" class="form-input" id="comp-apellido" placeholder="Apellido" />
+          <div class="menor-chip-dietary">
+            <label>Restricción alimentaria (opcional)</label>
+            <input type="text" class="form-input" id="companion-dietary"
+              placeholder="Ej: celiaca, alergia a nueces…" />
           </div>
         </div>
-        <div class="form-group">
-          <label class="form-label">¿Alguna restricción alimentaria?</label>
-          <input type="text" class="form-input" id="companion-dietary" placeholder="Ej: celiaca, alergia a nueces…" />
-          <small style="color:rgba(255,255,255,0.3); font-size:11px; margin-top:4px;">Dejá en blanco si no tiene ninguna.</small>
+        <!-- Free view: buscar acompañante existente en DB -->
+        <div id="companion-free-view" style="display:none; flex-direction:column; gap:14px;">
+          <div class="comp-search-wrap" id="comp-search-wrap">
+            <input type="text" class="form-input" id="comp-search-input"
+              placeholder="Escribí el nombre de tu acompañante…"
+              autocomplete="off" oninput="onCompSearch(this.value)" />
+            <div class="comp-spin"></div>
+          </div>
+          <div class="comp-results-list" id="comp-results-list"></div>
+          <div id="comp-selected-chip" style="display:none;">
+            <div class="menor-chip" style="width:fit-content;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              <span id="comp-selected-name"></span>
+              <button type="button" onclick="clearCompSearch()" style="background:none;border:none;cursor:pointer;color:rgba(255,255,255,.6);display:flex;align-items:center;padding:0;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="form-group" id="comp-dietary-group" style="display:none;">
+            <label class="form-label">¿Alguna restricción alimentaria?</label>
+            <input type="text" class="form-input" id="companion-dietary-free" placeholder="Ej: celiaca, alergia a nueces…" />
+            <small style="color:rgba(255,255,255,0.3); font-size:11px; margin-top:4px;">Dejá en blanco si no tiene ninguna.</small>
+          </div>
+          <small id="comp-search-hint" style="color:rgba(255,255,255,.45);font-size:11px;">
+            Buscá a tu acompañante por nombre o apellido.
+          </small>
+        </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">¿Alguna restricción alimentaria?</label>
+            <input type="text" class="form-input" id="companion-dietary-free" placeholder="Ej: celiaca, alergia a nueces…" />
+            <small style="color:rgba(255,255,255,0.3); font-size:11px; margin-top:4px;">Dejá en blanco si no tiene ninguna.</small>
+          </div>
         </div>
       </div>
 
@@ -1212,12 +1294,83 @@
   </div>
 </section>
 
+
+<!-- ══════════════════════════════════════
+     MÚSICA + DESEOS
+══════════════════════════════════════ -->
+<section class="music-wishes-section">
+  <div class="music-wishes-inner">
+
+    <!-- Columna izquierda: canción -->
+    <div class="music-col reveal">
+      <div class="mw-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      </div>
+      <p class="section-label" style="color:rgba(255,255,255,.45); margin-bottom:8px;">Para la pista de baile</p>
+      <h2 class="mw-title">Dedicales una canción a los novios</h2>
+      <div class="mw-rule"></div>
+      <p class="mw-body">Elegí la canción que querés dedicarles a Guada y Marco.</p>
+      <a class="spotify-btn"
+         href="https://open.spotify.com/playlist/6vWmC90jXmRmAKbulwnUUf?si=30918f2188394c73&pt=84d0d542dd7d692586c3a525a5837017"
+         target="_blank" rel="noopener">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+        </svg>
+        Dedicar una canción
+      </a>
+    </div>
+
+    <!-- Divisor mobile (horizontal) -->
+    <div class="mw-mobile-sep" style="display:none; height:1px; background:rgba(255,255,255,.12); width:100%; margin: 0;"></div>
+    <!-- Divisor vertical desktop -->
+    <div class="mw-divider"></div>
+
+    <!-- Columna derecha: deseos -->
+    <div class="wishes-col reveal reveal-delay-1">
+      <div class="mw-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+      </div>
+      <p class="section-label" style="color:rgba(255,255,255,.45); margin-bottom:8px;">Para los novios</p>
+      <h2 class="mw-title">Dejales un mensajito</h2>
+      <div class="mw-rule"></div>
+      <p class="mw-body">Un deseo, una anécdota, unas palabras de amor.</p>
+      <form class="wishes-form" id="wishes-form" onsubmit="submitWish(event)">
+        <textarea class="wishes-textarea" id="wish-text" placeholder="Escribí tu mensaje acá…" maxlength="400"></textarea>
+        <button type="submit" class="wishes-submit" id="wish-btn" title="Enviar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+        </button>
+      </form>
+      <div class="wishes-wall" id="wishes-wall"></div>
+    </div>
+
+  </div>
+</section>
+
 <!-- ══════════════════════════════════════
      FOOTER
 ══════════════════════════════════════ -->
+<div class="msg-section" id="msg-section" style="display:none">
+  <div class="msg-inner">
+    <p class="section-label reveal">Para los novios</p>
+    <h2 class="section-title reveal reveal-delay-1">Dejanos un mensaje</h2>
+    <div class="section-rule reveal reveal-delay-1"></div>
+    <p class="section-body reveal reveal-delay-2">Contanos algo lindo, deseanos lo que quieras, o simplemente mandá un abrazo. Lo vamos a leer juntos.</p>
+    <div id="msg-form-wrap" class="reveal reveal-delay-3">
+      <textarea class="msg-textarea" id="msg-text" placeholder="Escribí tu mensaje acá…" maxlength="500"></textarea>
+      <div class="btn-row" style="margin-top:16px">
+        <button class="btn btn-primary" id="msg-btn" onclick="sendMensajito()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+          Enviar mensaje
+        </button>
+      </div>
+    </div>
+    <div class="msg-sent" id="msg-sent">💌 ¡Gracias! Nos llega directo al corazón.</div>
+  </div>
+</div>
+
 <footer>
   <p class="footer-names">Guada & Marco</p>
-  <p class="footer-date">23 · Enero · 2027 — Espacio Azalia</p>
+  <p class="footer-date">23 · Enero · 2027</p>
 </footer>
 
 <!-- ══════════════════════════════════════
@@ -1246,6 +1399,65 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ——— URL PARAM → GUEST (real Supabase) ——— */
+
+  /* ── TYPEAHEAD ACOMPAÑANTE ── */
+  let selectedCompGuest = null;
+  let compSearchTimer = null;
+
+  function onCompSearch(val) {
+    clearTimeout(compSearchTimer);
+    const list = document.getElementById('comp-results-list');
+    if (val.trim().length < 2) {
+      list.innerHTML = ''; list.classList.remove('visible'); return;
+    }
+    compSearchTimer = setTimeout(() => searchCompInvitados(val.trim()), 280);
+  }
+
+  async function searchCompInvitados(q) {
+    const wrap = document.getElementById('comp-search-wrap');
+    const list = document.getElementById('comp-results-list');
+    wrap.classList.add('loading');
+    const { data, error } = await db.from('invitados')
+      .select('id,nombre,apellido')
+      .or(`nombre.ilike.%${q}%,apellido.ilike.%${q}%`)
+      .neq('id', currentGuest?.id ?? -1)
+      .limit(5);
+    wrap.classList.remove('loading');
+    if (error || !data || !data.length) {
+      list.innerHTML = '<div class="comp-result-empty">Sin resultados.</div>';
+      list.classList.add('visible'); return;
+    }
+    list.innerHTML = data.map(g => `
+      <div class="comp-result-item" onclick='selectCompGuest(${JSON.stringify(g)})'>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        ${g.apellido ? g.apellido + ', ' : ''}${g.nombre}
+      </div>`).join('');
+    list.classList.add('visible');
+  }
+
+  function selectCompGuest(guest) {
+    selectedCompGuest = guest;
+    document.getElementById('comp-selected-name').textContent =
+      guest.nombre + (guest.apellido ? ' ' + guest.apellido : '');
+    document.getElementById('comp-selected-chip').style.display = 'block';
+    document.getElementById('comp-search-wrap').style.display = 'none';
+    document.getElementById('comp-results-list').classList.remove('visible');
+    document.getElementById('comp-dietary-group').style.display = 'block';
+    document.getElementById('comp-search-hint').style.display = 'none';
+  }
+
+  function clearCompSearch() {
+    selectedCompGuest = null;
+    document.getElementById('comp-selected-chip').style.display = 'none';
+    document.getElementById('comp-search-wrap').style.display = 'block';
+    document.getElementById('comp-search-input').value = '';
+    document.getElementById('comp-results-list').innerHTML = '';
+    document.getElementById('comp-results-list').classList.remove('visible');
+    document.getElementById('comp-dietary-group').style.display = 'none';
+    document.getElementById('comp-search-hint').style.display = 'block';
+    document.getElementById('companion-dietary-free').value = '';
+  }
+
 async function loadGuestFromURL() {
   const params = new URLSearchParams(window.location.search);
   const guestId = params.get('id');
@@ -1287,6 +1499,7 @@ function showAlreadyAnswered() {
   document.getElementById('rsvp-form').style.display = 'none';
   const success = document.getElementById('rsvp-success');
   success.classList.add('visible');
+
   document.getElementById('success-title').textContent = 'Ya confirmaste 🎉';
   var calBtnYa = document.getElementById('btn-add-calendar');
   if (calBtnYa) { calBtnYa.href = buildCalendarURL(); calBtnYa.classList.remove('hidden'); }
@@ -1312,13 +1525,10 @@ function handleAttendanceChange(radio) {
     document.getElementById('companion-checkbox').checked = false;
     document.getElementById('companion-detail-block').classList.remove('visible');
   } else if (companionGuest) {
-    // Known companion: pre-label the checkbox and pre-fill name fields (readonly)
     document.getElementById('companion-check-text').textContent =
       `Asisto con ${companionGuest.nombre} ${companionGuest.apellido}`;
-    document.getElementById('companion-name-row').style.display = 'none';
   } else {
     document.getElementById('companion-check-text').textContent = 'Asisto con acompañante';
-    document.getElementById('companion-name-row').style.display = 'grid';
   }
 
   setTimeout(() => {
@@ -1328,17 +1538,28 @@ function handleAttendanceChange(radio) {
 
 /* ——— TOGGLE COMPANION DETAIL FIELDS ——— */
 function toggleCompanionFields(checked) {
-  const block = document.getElementById('companion-detail-block');
+  const block    = document.getElementById('companion-detail-block');
+  const chipView = document.getElementById('companion-chip-view');
+  const freeView = document.getElementById('companion-free-view');
   if (checked) {
     block.classList.add('visible');
     if (companionGuest) {
-      document.getElementById('companion-detail-title').textContent =
+      document.getElementById('companion-chip-name').textContent =
         `${companionGuest.nombre} ${companionGuest.apellido}`;
+      const dietInput = document.getElementById('companion-dietary');
+      if (dietInput && companionGuest.indicaciones_alimentarias)
+        dietInput.value = companionGuest.indicaciones_alimentarias;
+      chipView.style.display = 'flex';
+      freeView.style.display = 'none';
     } else {
-      document.getElementById('companion-detail-title').textContent = 'Datos del acompañante';
+      chipView.style.display = 'none';
+      freeView.style.display = 'flex';
+      clearCompSearch();
     }
   } else {
     block.classList.remove('visible');
+    chipView.style.display = 'none';
+    freeView.style.display = 'none';
   }
 }
 
@@ -1405,9 +1626,6 @@ function buildCalendarURL() {
 
   try {
     const companionChecked = document.getElementById('companion-checkbox')?.checked;
-    const acompSinId = (!companionGuest && companionChecked)
-      ? `${document.getElementById('comp-nombre')?.value || ''} ${document.getElementById('comp-apellido')?.value || ''}`.trim()
-      : null;
 
     const updatePayload = {
       asistencia_status:         attending,
@@ -1427,22 +1645,29 @@ function buildCalendarURL() {
       return;
     }
 
-    // Actualizar acompañante conocido (si aplica y el checkbox fue tildado)
+    // Acompañante conocido (en DB)
     if (companionGuest && companionChecked) {
-      await db
-        .from('invitados')
-        .update({
-          asistencia_status:         'asiste',
-          indicaciones_alimentarias: document.getElementById('companion-dietary')?.value || null,
-          rsvp_at:                   new Date().toISOString(),
-        })
-        .eq('id', companionGuest.id);
+      await db.from('invitados').update({
+        asistencia_status:         'asiste',
+        indicaciones_alimentarias: document.getElementById('companion-dietary')?.value || null,
+        rsvp_at:                   new Date().toISOString(),
+      }).eq('id', companionGuest.id);
     } else if (companionGuest && !companionChecked && attending === 'asiste') {
-      // Companion won't attend
-      await db
-        .from('invitados')
+      await db.from('invitados')
         .update({ asistencia_status: 'no_asiste', rsvp_at: new Date().toISOString() })
         .eq('id', companionGuest.id);
+    }
+    // Acompañante seleccionado por typeahead (ya existe en DB)
+    if (!companionGuest && companionChecked && attending === 'asiste' && selectedCompGuest) {
+      const compDietary = document.getElementById('companion-dietary-free')?.value || null;
+      await db.from('invitados').update({
+        asistencia_status: 'asiste',
+        indicaciones_alimentarias: compDietary,
+        rsvp_at: new Date().toISOString(),
+      }).eq('id', selectedCompGuest.id);
+      await db.from('invitados').update({
+        acompanante_id: selectedCompGuest.id,
+      }).eq('id', currentGuest.id);
     }
 
     // Acompañante NUEVO (no estaba en la DB) → INSERT solo con nombre, sin acompanante_id propio
@@ -1748,6 +1973,52 @@ function buildCalendarURL() {
   }
 }
 
+
+/* ——— MURO DE DESEOS (front only) ——— */
+const mockWishes = [];
+
+function submitWish(e) {
+  e.preventDefault();
+  const btn  = document.getElementById('wish-btn');
+  const text = document.getElementById('wish-text').value.trim();
+  if (!text) return;
+
+  const authorName = currentGuest
+    ? `${currentGuest.nombre} ${currentGuest.apellido}`
+    : 'Invitado/a';
+
+  // Agregar al muro localmente (hasta tener el back)
+  mockWishes.unshift({ text, author: authorName });
+  renderWishes();
+
+  // Reset
+  document.getElementById('wish-text').value = '';
+  btn.textContent = '¡Enviado! 💌';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg> Enviar deseo';
+    btn.disabled = false;
+  }, 2000);
+}
+
+function renderWishes() {
+  const wall  = document.getElementById('wishes-wall');
+  const empty = document.getElementById('wishes-empty');
+  if (!mockWishes.length) {
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  // Renderizar solo los nuevos al principio
+  const cards = mockWishes.map(w => `
+    <div class="wish-card">
+      <p class="wish-text">${w.text.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p>
+      <p class="wish-author">— ${w.author}</p>
+    </div>`).join('');
+  // Reemplazar todo el muro excepto el empty placeholder
+  wall.innerHTML = `<p class="wishes-empty" id="wishes-empty" style="display:none">Sé el primero en dejar un deseo ✨</p>` + cards;
+}
+
 /* ——— ADD TO CALENDAR ——— */
 function addToCalendar() {
   const title  = encodeURIComponent('Casamiento de Guada & Marco 💍');
@@ -1799,6 +2070,18 @@ function initScrollReveal() {
 }
 
 /* ——— TOAST ——— */
+async function sendMensajito(){
+  const btn=document.getElementById('msg-btn');
+  const txt=document.getElementById('msg-text').value.trim();
+  if(!txt){showToast('Escribí algo primero 💬');return;}
+  if(!currentGuest){showToast('No se pudo identificar el invitado.');return;}
+  btn.disabled=true;btn.textContent='Enviando…';
+  const {error}=await db.from('mensajes').insert({invitado_id:currentGuest.id,mensaje:txt});
+  if(error){showToast('Error al enviar. Intentá de nuevo.');btn.disabled=false;btn.textContent='Enviar mensaje';return;}
+  document.getElementById('msg-form-wrap').style.display='none';
+  document.getElementById('msg-sent').classList.add('visible');
+}
+
 let toastTimer;
 function showToast(msg) {
   const toast = document.getElementById('toast');
@@ -1807,6 +2090,42 @@ function showToast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
 }
+
+  // ── MODAL REGALO ──────────────────────────────
+  function openGiftModal() {
+    const m = document.getElementById('gift-modal');
+    m.style.opacity = '1';
+    m.style.pointerEvents = 'auto';
+    document.body.style.overflow = 'hidden';
+  }
+  function closeGiftModal() {
+    const m = document.getElementById('gift-modal');
+    m.style.opacity = '0';
+    m.style.pointerEvents = 'none';
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeGiftModal();
+  });
+  document.getElementById('gift-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeGiftModal();
+  });
+  async function copyAlias() {
+    const alias = document.getElementById('alias-text').textContent;
+    try {
+      await navigator.clipboard.writeText(alias);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = alias; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    const btn = document.getElementById('copy-btn');
+    btn.style.background = 'var(--verde)';
+    btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>';
+    setTimeout(() => {
+      btn.style.background = 'var(--burgundy)';
+      btn.innerHTML = '<svg id="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
+    }, 2000);
+  }
 </script>
 
 </body>
