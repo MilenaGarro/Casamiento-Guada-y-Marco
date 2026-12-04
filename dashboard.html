@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Panel Novios — Guada & Marco</title>
+  <title>Panel Novios — Guadalupe & Marco</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1441,7 +1441,7 @@ function getInvLink(g){
   return`${window.location.origin}${idx}?id=${g.id}`;
 }
 function buildWaMsg(g){
-  return encodeURIComponent(`Hola ${g.nombre}! Te queremos invitar a nuestro casamiento, esperamos verte ahi! ${getInvLink(g)} Guada & Marco`);
+  return encodeURIComponent(`Hola ${g.nombre}! Te queremos invitar a nuestro casamiento, esperamos verte ahí! ${getInvLink(g)} Guadalupe & Marco`);
 }
 function sendWaFromModal(){
   if(editingGuest)sendWa(editingGuest.id);
