@@ -2,7 +2,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Guada & Marco — 23.01.2027</title>
+  <title>Guadalupe & Marco — 23.01.2027</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet" />
@@ -21,8 +21,8 @@
       --white:       #FFFFFF;
       --gold:        #C4A044;
       --gold-lt:     #D4B85A;
-      --verde:       #3D6355;
-      --verde-lt:    #4E7D6B;
+      --verde:       #081e16;
+      --verde-lt:    #0d2b1f;
 
       --ff-serif: 'Cormorant Garamond', Georgia, serif;
       --ff-sans:  'Montserrat', system-ui, sans-serif;
@@ -63,7 +63,7 @@
     /* ===== HERO ===== */
     .hero {
       min-height: 100svh;
-      background: var(--black);
+      background: #580111;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -79,8 +79,8 @@
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(ellipse 70% 60% at 50% 40%, rgba(107,26,42,0.35) 0%, transparent 70%),
-        radial-gradient(ellipse 100% 80% at 20% 100%, rgba(107,26,42,0.15) 0%, transparent 60%);
+        radial-gradient(ellipse 70% 60% at 50% 40%, rgba(0,0,0,0.3) 0%, transparent 70%),
+        radial-gradient(ellipse 100% 80% at 20% 100%, rgba(0,0,0,0.15) 0%, transparent 60%);
       pointer-events: none;
     }
 
@@ -88,7 +88,7 @@
       font-family: var(--ff-serif);
       font-size: clamp(10px, 2vw, 14px);
       letter-spacing: 0.35em;
-      color: var(--burgundy-xlt);
+      color: #f1b4c1;
       text-transform: uppercase;
       margin-bottom: 32px;
       font-weight: 300;
@@ -123,7 +123,7 @@
       font-family: var(--ff-sans);
       font-size: clamp(11px, 2.5vw, 13px);
       letter-spacing: 0.4em;
-      color: var(--cream-dark);
+      color: #f1b4c1;
       text-transform: uppercase;
       margin-top: 20px;
       font-weight: 400;
@@ -725,7 +725,7 @@
 
     /* ===== FOOTER ===== */
     footer {
-      background: var(--black);
+      background: #081e16;
       border-top: 1px solid var(--verde);
       padding: 28px 24px;
       text-align: center;
@@ -752,7 +752,7 @@
 
     /* ===== MUSIC + WISHES ===== */
     .music-wishes-section {
-      background: linear-gradient(135deg, var(--burgundy) 0%, #3a0d18 60%, var(--black) 100%);
+      background: linear-gradient(135deg, #4E000F 0%, #3a000b 55%, #1a0005 100%);
       position: relative;
     }
     .music-wishes-inner {
@@ -1098,7 +1098,7 @@
 
 <!-- LOADER -->
 <div id="loader">
-  <div class="loader-name">Guada & Marco</div>
+  <div class="loader-name">Guadalupe & Marco</div>
   <div class="loader-bar"></div>
 </div>
 
@@ -1109,11 +1109,11 @@
      HERO
 ══════════════════════════════════════ -->
 <section class="hero">
-  <div class="hero-ornament reveal">Con amor, los invitamos</div>
+  <div class="hero-ornament reveal">Con amor los invitamos a nuestro casamiento</div>
   <div class="hero-divider reveal reveal-delay-1"></div>
 
   <h1 class="hero-names reveal reveal-delay-2">
-    Guada
+    Guadalupe
     <span class="ampersand">&</span>
     Marco
   </h1>
@@ -1445,7 +1445,7 @@
       <p class="section-label" style="color:rgba(255,255,255,.45); margin-bottom:8px;">Para la pista de baile</p>
       <h2 class="mw-title">Dedicales una canción a los novios</h2>
       <div class="mw-rule"></div>
-      <p class="mw-body">Elegí la canción que querés dedicarles a Guada y Marco.</p>
+      <p class="mw-body">Elegí la canción que querés dedicarles a Guadalupe y Marco.</p>
       <a class="spotify-btn"
          href="https://open.spotify.com/playlist/6vWmC90jXmRmAKbulwnUUf?si=30918f2188394c73&pt=84d0d542dd7d692586c3a525a5837017"
          target="_blank" rel="noopener">
@@ -1505,7 +1505,7 @@
 </div>
 
 <footer>
-  <p class="footer-names">Guada & Marco</p>
+  <p class="footer-names">Guadalupe & Marco</p>
   <p class="footer-date">23 · Enero · 2027</p>
 </footer>
 
@@ -1733,12 +1733,12 @@ function resetBtn() {
 
 /* ——— SUBMIT RSVP (real Supabase) ——— */
 function buildCalendarURL() {
-    var title   = encodeURIComponent('Casamiento Guada & Marco 💍');
+    var title   = encodeURIComponent('Casamiento Guadalupelupe & Marco 💍');
     var start   = '20270123T210000';
     var end     = '20270124T020000';
     var tz      = encodeURIComponent('America/Argentina/Buenos_Aires');
     var loc     = encodeURIComponent('Espacio Azalia, Buenos Aires');
-    var details = encodeURIComponent('¡Los esperamos para celebrar junto a Guada & Marco!');
+    var details = encodeURIComponent('¡Los esperamos para celebrar junto a Guadalupelupe & Marco!');
     return 'https://calendar.google.com/calendar/render?action=TEMPLATE'
       + '&text=' + title + '&dates=' + start + '/' + end
       + '&ctz=' + tz + '&location=' + loc + '&details=' + details;
@@ -2016,12 +2016,12 @@ function showMenoresSearch() {
 
 /* ——— SUBMIT RSVP (real Supabase) ——— */
 function buildCalendarURL() {
-    var title   = encodeURIComponent('Casamiento Guada & Marco 💍');
+    var title   = encodeURIComponent('Casamiento Guadalupelupe & Marco 💍');
     var start   = '20270123T210000';
     var end     = '20270124T020000';
     var tz      = encodeURIComponent('America/Argentina/Buenos_Aires');
     var loc     = encodeURIComponent('Espacio Azalia, Buenos Aires');
-    var details = encodeURIComponent('¡Los esperamos para celebrar junto a Guada & Marco!');
+    var details = encodeURIComponent('¡Los esperamos para celebrar junto a Guadalupelupe & Marco!');
     return 'https://calendar.google.com/calendar/render?action=TEMPLATE'
       + '&text=' + title + '&dates=' + start + '/' + end
       + '&ctz=' + tz + '&location=' + loc + '&details=' + details;
@@ -2111,54 +2111,50 @@ function buildCalendarURL() {
 
 
 /* ——— MURO DE DESEOS (front only) ——— */
-const mockWishes = [];
-
-function submitWish(e) {
+// ── MURO DE DESEOS ──────────────────────────────
+async function submitWish(e) {
   e.preventDefault();
   const btn  = document.getElementById('wish-btn');
   const text = document.getElementById('wish-text').value.trim();
   if (!text) return;
 
-  const authorName = currentGuest
-    ? `${currentGuest.nombre} ${currentGuest.apellido}`
-    : 'Invitado/a';
-
-  // Agregar al muro localmente (hasta tener el back)
-  mockWishes.unshift({ text, author: authorName });
-  renderWishes();
-
-  // Reset
-  document.getElementById('wish-text').value = '';
-  btn.textContent = '¡Enviado! 💌';
   btn.disabled = true;
-  setTimeout(() => {
-    btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg> Enviar deseo';
-    btn.disabled = false;
-  }, 2000);
-}
+  btn.style.opacity = '.5';
 
-function renderWishes() {
-  const wall  = document.getElementById('wishes-wall');
-  const empty = document.getElementById('wishes-empty');
-  if (!mockWishes.length) {
-    empty.style.display = 'block';
+  const payload = {
+    mensaje:    text,
+    created_at: new Date().toISOString(),
+  };
+  if (currentGuest?.id) payload.invitado_id = currentGuest.id;
+
+  const { error } = await db.from('mensajes').insert([payload]);
+
+  if (error) {
+    console.error('Error al guardar mensajito:', error);
+    showToast('Ups, no pudimos enviar tu mensaje. Intentá de nuevo.');
+    btn.disabled = false;
+    btn.style.opacity = '';
     return;
   }
-  empty.style.display = 'none';
-  // Renderizar solo los nuevos al principio
-  const cards = mockWishes.map(w => `
-    <div class="wish-card">
-      <p class="wish-text">${w.text.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p>
-      <p class="wish-author">— ${w.author}</p>
-    </div>`).join('');
-  // Reemplazar todo el muro excepto el empty placeholder
-  wall.innerHTML = `<p class="wishes-empty" id="wishes-empty" style="display:none">Sé el primero en dejar un deseo ✨</p>` + cards;
+
+  // Éxito: feedback visual + limpiar
+  document.getElementById('wish-text').value = '';
+  btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>';
+  btn.style.background = 'var(--verde)';
+  btn.style.opacity = '';
+
+  setTimeout(() => {
+    btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>';
+    btn.style.background = '';
+    btn.disabled = false;
+  }, 2500);
+
 }
 
 /* ——— ADD TO CALENDAR ——— */
 function addToCalendar() {
-  const title  = encodeURIComponent('Casamiento de Guada & Marco 💍');
-  const details = encodeURIComponent('¡Estamos de fiesta! Casamiento de Guada y Marco en Espacio Azalia.');
+  const title  = encodeURIComponent('Casamiento de Guadalupelupe & Marco 💍');
+  const details = encodeURIComponent('¡Estamos de fiesta! Casamiento de Guadalupelupe y Marco en Espacio Azalia.');
   const location = encodeURIComponent('Espacio Azalia');
   const start  = '20270123T190000';
   const end    = '20270124T020000';
