@@ -2127,7 +2127,7 @@ async function submitWish(e) {
   };
   if (currentGuest?.id) payload.invitado_id = currentGuest.id;
 
-  const { error } = await db.from('mensajitos').insert([payload]);
+  const { error } = await db.from('mensajes').insert([payload]);
 
   if (error) {
     console.error('Error al guardar mensajito:', error);
