@@ -2149,21 +2149,6 @@ async function submitWish(e) {
     btn.disabled = false;
   }, 2500);
 
-  // Agregar al muro local sin recargar
-  const authorName = currentGuest
-    ? `${currentGuest.nombre} ${currentGuest.apellido}`
-    : null;
-  prependWishCard({ mensaje: text, autor: authorName });
-}
-
-function prependWishCard({ mensaje, autor }) {
-  const wall = document.getElementById('wishes-wall');
-  const card = document.createElement('div');
-  card.className = 'wish-card';
-  const safeText = mensaje.replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  card.innerHTML = `<p class="wish-card-text">${safeText}</p>` +
-    (autor ? `<p class="wish-card-author">— ${autor}</p>` : '');
-  wall.prepend(card);
 }
 
 /* ——— ADD TO CALENDAR ——— */
