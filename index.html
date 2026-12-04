@@ -2111,48 +2111,59 @@ function buildCalendarURL() {
 
 
 /* ——— MURO DE DESEOS (front only) ——— */
-const mockWishes = [];
-
-function submitWish(e) {
+// ── MURO DE DESEOS ──────────────────────────────
+async function submitWish(e) {
   e.preventDefault();
   const btn  = document.getElementById('wish-btn');
   const text = document.getElementById('wish-text').value.trim();
   if (!text) return;
 
-  const authorName = currentGuest
-    ? `${currentGuest.nombre} ${currentGuest.apellido}`
-    : 'Invitado/a';
-
-  // Agregar al muro localmente (hasta tener el back)
-  mockWishes.unshift({ text, author: authorName });
-  renderWishes();
-
-  // Reset
-  document.getElementById('wish-text').value = '';
-  btn.textContent = '¡Enviado! 💌';
   btn.disabled = true;
-  setTimeout(() => {
-    btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg> Enviar deseo';
-    btn.disabled = false;
-  }, 2000);
-}
+  btn.style.opacity = '.5';
 
-function renderWishes() {
-  const wall  = document.getElementById('wishes-wall');
-  const empty = document.getElementById('wishes-empty');
-  if (!mockWishes.length) {
-    empty.style.display = 'block';
+  const payload = {
+    mensaje:    text,
+    created_at: new Date().toISOString(),
+  };
+  if (currentGuest?.id) payload.invitado_id = currentGuest.id;
+
+  const { error } = await db.from('mensajitos').insert([payload]);
+
+  if (error) {
+    console.error('Error al guardar mensajito:', error);
+    showToast('Ups, no pudimos enviar tu mensaje. Intentá de nuevo.');
+    btn.disabled = false;
+    btn.style.opacity = '';
     return;
   }
-  empty.style.display = 'none';
-  // Renderizar solo los nuevos al principio
-  const cards = mockWishes.map(w => `
-    <div class="wish-card">
-      <p class="wish-text">${w.text.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p>
-      <p class="wish-author">— ${w.author}</p>
-    </div>`).join('');
-  // Reemplazar todo el muro excepto el empty placeholder
-  wall.innerHTML = `<p class="wishes-empty" id="wishes-empty" style="display:none">Sé el primero en dejar un deseo ✨</p>` + cards;
+
+  // Éxito: feedback visual + limpiar
+  document.getElementById('wish-text').value = '';
+  btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>';
+  btn.style.background = 'var(--verde)';
+  btn.style.opacity = '';
+
+  setTimeout(() => {
+    btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>';
+    btn.style.background = '';
+    btn.disabled = false;
+  }, 2500);
+
+  // Agregar al muro local sin recargar
+  const authorName = currentGuest
+    ? `${currentGuest.nombre} ${currentGuest.apellido}`
+    : null;
+  prependWishCard({ mensaje: text, autor: authorName });
+}
+
+function prependWishCard({ mensaje, autor }) {
+  const wall = document.getElementById('wishes-wall');
+  const card = document.createElement('div');
+  card.className = 'wish-card';
+  const safeText = mensaje.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  card.innerHTML = `<p class="wish-card-text">${safeText}</p>` +
+    (autor ? `<p class="wish-card-author">— ${autor}</p>` : '');
+  wall.prepend(card);
 }
 
 /* ——— ADD TO CALENDAR ——— */
