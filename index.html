@@ -1324,7 +1324,7 @@
               placeholder="Ej: celiaca, alergia a nueces…" />
           </div>
         </div>
-        <!-- Free view: buscar acompañante existente en DB -->
+        <!-- Free view: buscar acompañante en DB o crear nuevo -->
         <div id="companion-free-view" style="display:none; flex-direction:column; gap:14px;">
           <div class="comp-search-wrap" id="comp-search-wrap">
             <input type="text" class="form-input" id="comp-search-input"
@@ -1342,6 +1342,18 @@
               </button>
             </div>
           </div>
+          <!-- Crear nuevo invitado si no existe -->
+          <div id="comp-create-block" style="display:none; flex-direction:column; gap:8px;">
+            <small style="color:rgba(255,255,255,.45);font-size:11px;">¿No lo encontrás? Ingresá sus datos:</small>
+            <div style="display:flex; gap:8px;">
+              <input type="text" class="form-input" id="comp-new-nombre" placeholder="Nombre" autocomplete="off" style="flex:1;" />
+              <input type="text" class="form-input" id="comp-new-apellido" placeholder="Apellido" autocomplete="off" style="flex:1;" />
+            </div>
+            <button type="button" onclick="createAndSelectComp()" style="align-self:flex-start; background:var(--burgundy); color:#fff; border:none; border-radius:8px; padding:9px 16px; font-size:12px; font-family:var(--ff-sans); cursor:pointer; display:flex; align-items:center; gap:6px;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Agregar acompañante
+            </button>
+          </div>
           <div class="form-group" id="comp-dietary-group" style="display:none;">
             <label class="form-label">¿Alguna restricción alimentaria?</label>
             <input type="text" class="form-input" id="companion-dietary-free" placeholder="Ej: celiaca, alergia a nueces…" />
@@ -1351,13 +1363,10 @@
             Buscá a tu acompañante por nombre o apellido.
           </small>
         </div>
-          </div>
-        </div>
       </div>
 
-
       <!-- MENORES A CARGO -->
-      <div id="menores-check-group" style="display:none;">
+      <div id="menores-check-group" style="display:none; margin-top:12px;">
         <label class="companion-check-label" id="menores-check-label">
           <input type="checkbox" id="menores-checkbox" onchange="toggleMenoresFields(this.checked)" />
           <span class="companion-check-box">
@@ -1547,6 +1556,7 @@ window.addEventListener('DOMContentLoaded', () => {
   async function searchCompInvitados(q) {
     const wrap = document.getElementById('comp-search-wrap');
     const list = document.getElementById('comp-results-list');
+    const createBlock = document.getElementById('comp-create-block');
     wrap.classList.add('loading');
     const { data, error } = await db.from('invitados')
       .select('id,nombre,apellido')
@@ -1555,15 +1565,30 @@ window.addEventListener('DOMContentLoaded', () => {
       .limit(5);
     wrap.classList.remove('loading');
     if (error || !data || !data.length) {
-      list.innerHTML = '<div class="comp-result-empty">Sin resultados.</div>';
-      list.classList.add('visible'); return;
+      list.innerHTML = '';
+      list.classList.remove('visible');
+      createBlock.style.display = 'flex';
+      return;
     }
+    createBlock.style.display = 'none';
     list.innerHTML = data.map(g => `
       <div class="comp-result-item" onclick='selectCompGuest(${JSON.stringify(g)})'>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
         ${g.apellido ? g.apellido + ', ' : ''}${g.nombre}
       </div>`).join('');
     list.classList.add('visible');
+  }
+
+  async function createAndSelectComp() {
+    const nombre   = document.getElementById('comp-new-nombre').value.trim();
+    const apellido = document.getElementById('comp-new-apellido').value.trim();
+    if (!nombre) { document.getElementById('comp-new-nombre').focus(); return; }
+    const { data, error } = await db.from('invitados')
+      .insert({ nombre, apellido: apellido || null, asistencia_status: 'pendiente' })
+      .select('id,nombre,apellido').single();
+    if (error || !data) { showToast('No se pudo agregar el acompañante.'); return; }
+    document.getElementById('comp-create-block').style.display = 'none';
+    selectCompGuest(data);
   }
 
   function selectCompGuest(guest) {
@@ -1587,6 +1612,9 @@ window.addEventListener('DOMContentLoaded', () => {
     document.getElementById('comp-dietary-group').style.display = 'none';
     document.getElementById('comp-search-hint').style.display = 'block';
     document.getElementById('companion-dietary-free').value = '';
+    document.getElementById('comp-create-block').style.display = 'none';
+    document.getElementById('comp-new-nombre').value = '';
+    document.getElementById('comp-new-apellido').value = '';
   }
 
 async function loadGuestFromURL() {
