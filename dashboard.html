@@ -236,6 +236,8 @@
     ══════════════ */
     .mesas-stats-bar{display:flex;gap:20px;align-items:center;padding:10px 24px;background:#fff;border-bottom:1px solid var(--cream-border);flex-shrink:0}
     .mesas-stat{font-size:12px;color:var(--gray)}
+    .mesas-stat-btn{cursor:pointer;border-radius:4px;padding:2px 4px;margin:-2px -4px;transition:background .15s}
+    .mesas-stat-btn:hover{background:rgba(107,26,42,.06)}
     .mesas-stat strong{color:var(--black);font-weight:500}
     .mesas-stat+.mesas-stat{padding-left:20px;border-left:1px solid var(--cream-border)}
 
@@ -278,19 +280,19 @@
     .t-card:hover{box-shadow:var(--shadow-md)}
     .t-card.drag-over{border-color:var(--verde);box-shadow:0 0 0 3px rgba(61,99,85,.12)}
     .t-card.is-full{border-color:var(--gold);border-width:1px}
-    .t-head{padding:12px 12px 10px;border-bottom:1px solid var(--cream-border);display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+    .t-head{padding:12px 12px 8px;border-bottom:1px solid var(--cream-border)}
+    .t-head-row1{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px}
+    .t-head-row2{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px}
+    .t-head-row2>div:first-child{flex:1;min-width:0}
     .t-num{font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
-    .t-name{font-family:var(--ff-serif);font-size:16px;font-style:italic;color:var(--black);font-weight:300;line-height:1.2}
+    .t-name{font-family:var(--ff-serif);font-size:16px;font-style:italic;color:var(--black);font-weight:300;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .t-btns{display:flex;gap:3px;flex-shrink:0}
     .t-btn{background:none;border:1px solid var(--cream-border);border-radius:3px;color:var(--gray);width:24px;height:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .13s}
     .t-btn:hover{border-color:var(--charcoal);color:var(--charcoal)}
     .t-btn.del:hover{border-color:#EF5350;color:#EF5350}
-    .t-cap{padding:8px 12px 9px;border-bottom:1px solid var(--cream-border)}
-    .t-cap-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
-    .t-cap-lbl{font-size:10px;color:var(--gray)}
-    .t-cap-num{font-size:12px;font-weight:500;color:var(--charcoal)}
-    .t-cap-num.full{color:var(--gold)}
-    .t-bar{height:3px;background:var(--cream-border);border-radius:2px;overflow:hidden}
+    .t-ocu{font-size:11px;font-weight:500;color:var(--charcoal);flex-shrink:0}
+    .t-ocu.full{color:var(--gold)}
+    .t-bar{height:2px;background:var(--cream-border);border-radius:2px;overflow:hidden;margin:0 0 2px}
     .t-bar-fill{height:100%;border-radius:2px;background:var(--burgundy);transition:width .4s}
     .t-bar-fill.full{background:var(--gold)}
     .t-guests{padding:9px 12px 11px;display:flex;flex-wrap:wrap;gap:4px;min-height:40px;align-content:flex-start}
@@ -960,10 +962,10 @@
         </div>
       </div>
       <div class="mesas-stats-bar">
-        <span class="mesas-stat"><strong id="stat-mesas">0</strong> mesas</span>
-        <span class="mesas-stat"><strong id="stat-asig">0</strong> asignados</span>
-        <span class="mesas-stat"><strong id="stat-libre">0</strong> por ubicar</span>
-        <span class="mesas-stat"><strong id="stat-total">0</strong> invitados</span>
+        <span class="mesas-stat mesas-stat-btn" onclick="openMesaStatModal('mesas')"><strong id="stat-mesas">0</strong> mesas</span>
+        <span class="mesas-stat mesas-stat-btn" onclick="openMesaStatModal('asignados')"><strong id="stat-asig">0</strong> asignados</span>
+        <span class="mesas-stat mesas-stat-btn" onclick="openMesaStatModal('sinmesa')"><strong id="stat-libre">0</strong> por ubicar</span>
+        <span class="mesas-stat mesas-stat-btn" onclick="openMesaStatModal('todos')"><strong id="stat-total">0</strong> invitados</span>
       </div>
       <!-- TABS mobile -->
       <div class="mesa-tabs" id="mesa-tabs">
@@ -1334,10 +1336,10 @@ async function saveEdit(){
   const payload={nombre,apellido,asistencia_status:document.getElementById('edit-status').value,indicaciones_alimentarias:document.getElementById('edit-diet').value.trim()||null,es_menor:esMenor,adulto_responsable_id:adultoId,whatsapp:document.getElementById('edit-whatsapp').value.trim()||null};
   if(hasComp&&selectedCompEdit){
     const diet=document.getElementById('edit-comp-diet').value.trim()||null;
-    // Si cambió el acompañante, desvincular el anterior
+    // Si cambió el acompañante, solo desvincular el anterior (no eliminarlo)
     if(existComp&&existComp.id!==selectedCompEdit.id){
-      await db.from('invitados').delete().eq('id',existComp.id);
-      const ci=all.findIndex(x=>x.id===existComp.id);if(ci>=0)all.splice(ci,1);
+      await db.from('invitados').update({acompanante_id:null}).eq('id',existComp.id);
+      const ci=all.findIndex(x=>x.id===existComp.id);if(ci>=0)all[ci].acompanante_id=null;
     }
     // Vincular el nuevo
     await db.from('invitados').update({acompanante_id:editingGuest.id,indicaciones_alimentarias:diet}).eq('id',selectedCompEdit.id);
@@ -1345,9 +1347,9 @@ async function saveEdit(){
     const si=all.findIndex(x=>x.id===selectedCompEdit.id);if(si>=0)Object.assign(all[si],{acompanante_id:editingGuest.id,indicaciones_alimentarias:diet});
   }else if(!hasComp){
     if(existComp){
-      // Borrar el acompañante de la DB
-      await db.from('invitados').delete().eq('id',existComp.id);
-      const ci=all.findIndex(x=>x.id===existComp.id);if(ci>=0)all.splice(ci,1);
+      // Solo desvincular, no eliminar el invitado
+      await db.from('invitados').update({acompanante_id:null}).eq('id',existComp.id);
+      const ci=all.findIndex(x=>x.id===existComp.id);if(ci>=0)all[ci].acompanante_id=null;
     }
     payload.acompanante_id=null;
   }
@@ -1412,6 +1414,56 @@ async function saveAdd(){
 }
 
 /* KPI Modal */
+function openMesaStatModal(type){
+  const mesaById=Object.fromEntries(mesas.map(m=>[m.id,m]));
+  let title='', count='', rows='';
+  if(type==='mesas'){
+    title='Mesas';
+    const sorted=[...mesas].sort((a,b)=>a.numero-b.numero);
+    count=sorted.length+' '+(sorted.length===1?'mesa':'mesas');
+    rows=sorted.map(m=>{
+      const ocu=guestPool.filter(g=>g.mesa_id===m.id).length;
+      const pct=Math.min(100,Math.round(ocu/m.capacidad_max*100));
+      const isFull=ocu>=m.capacidad_max;
+      return`<div class="kpi-mrow" style="justify-content:space-between">
+        <div><div class="kpi-mname">Mesa ${m.numero} — ${esc(m.nombre)}</div>
+        <div class="kpi-mdetail">${ocu} / ${m.capacidad_max} lugares</div></div>
+        <span style="font-size:12px;font-weight:500;color:${isFull?'var(--gold)':'var(--verde)'};">${pct}%</span>
+      </div>`;
+    }).join('');
+  } else if(type==='asignados'){
+    title='Asignados a mesa';
+    const guests=[...guestPool.filter(g=>g.mesa_id)].sort((a,b)=>(a.apellido+a.nombre).localeCompare(b.apellido+b.nombre,'es'));
+    count=guests.length+' '+(guests.length===1?'persona':'personas');
+    rows=guests.map(g=>{
+      const m=mesaById[g.mesa_id];
+      const detail=m?'Mesa '+m.numero+' — '+m.nombre:'Mesa desconocida';
+      return`<div class="kpi-mrow" onclick="openKpiGuest('${g.id}')"><div><div class="kpi-mname">${esc(g.apellido)}, ${esc(g.nombre)}</div><div class="kpi-mdetail">${detail}</div></div><span style="color:var(--gray-lt);font-size:16px">›</span></div>`;
+    }).join('');
+  } else if(type==='sinmesa'){
+    title='Sin mesa asignada';
+    const guests=[...guestPool.filter(g=>!g.mesa_id)].sort((a,b)=>(a.apellido+a.nombre).localeCompare(b.apellido+b.nombre,'es'));
+    count=guests.length+' '+(guests.length===1?'persona':'personas');
+    rows=guests.length?guests.map(g=>{
+      const st=g.asistencia_status==='asiste'?'✓ Confirmado':g.asistencia_status==='no_asiste'?'✗ No asiste':'⏳ Pendiente';
+      return`<div class="kpi-mrow" onclick="openKpiGuest('${g.id}')"><div><div class="kpi-mname">${esc(g.apellido)}, ${esc(g.nombre)}</div><div class="kpi-mdetail">${st}</div></div><span style="color:var(--gray-lt);font-size:16px">›</span></div>`;
+    }).join(''):'<div style="text-align:center;padding:36px 22px;color:var(--gray-lt);font-size:13px">🎉 ¡Todos asignados!</div>';
+  } else {
+    title='Todos los invitados';
+    const guests=[...guestPool].sort((a,b)=>(a.apellido+a.nombre).localeCompare(b.apellido+b.nombre,'es'));
+    count=guests.length+' '+(guests.length===1?'persona':'personas');
+    rows=guests.map(g=>{
+      const m=g.mesa_id?mesaById[g.mesa_id]:null;
+      const detail=m?'Mesa '+m.numero+' — '+m.nombre:'Sin mesa';
+      return`<div class="kpi-mrow" onclick="openKpiGuest('${g.id}')"><div><div class="kpi-mname">${esc(g.apellido)}, ${esc(g.nombre)}</div><div class="kpi-mdetail">${detail}</div></div><span style="color:var(--gray-lt);font-size:16px">›</span></div>`;
+    }).join('');
+  }
+  sv('kpi-modal-title',title);
+  sv('kpi-modal-count',count);
+  document.getElementById('kpi-modal-list').innerHTML=rows||'<div style="text-align:center;padding:36px;color:var(--gray-lt);font-size:13px">Sin resultados</div>';
+  openModal('kpi-overlay');
+}
+
 function openKpiModal(type){
   const titles={asiste:'Asisten',no_asiste:'No asisten',pendiente:'Sin respuesta',restriccion:'Con restricciones',menor:'Menores de edad'};
   let guests=type==='restriccion'?all.filter(g=>g.indicaciones_alimentarias?.trim())
@@ -1595,23 +1647,20 @@ function renderTablesGrid(){
       ondragleave="onDragLeave(event,'${mesa.id}')"
       ondrop="onDrop(event,'${mesa.id}')">
       <div class="t-head">
-        <div>
+        <div class="t-head-row1">
           <div class="t-num">Mesa ${mesa.numero}</div>
+          <div class="t-btns">
+            <button class="t-btn" onclick="openEditMesa('${mesa.id}')" title="Editar">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button class="t-btn del" onclick="deleteMesa('${mesa.id}')" title="Eliminar">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="t-head-row2">
           <div class="t-name">${esc(mesa.nombre)}</div>
-        </div>
-        <div class="t-btns">
-          <button class="t-btn" onclick="openEditMesa('${mesa.id}')" title="Editar">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          </button>
-          <button class="t-btn del" onclick="deleteMesa('${mesa.id}')" title="Eliminar">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/></svg>
-          </button>
-        </div>
-      </div>
-      <div class="t-cap">
-        <div class="t-cap-row">
-          <span class="t-cap-lbl">Ocupación</span>
-          <span class="t-cap-num${isFull?' full':''}">${count} / ${mesa.capacidad_max}</span>
+          <span class="t-ocu${isFull?' full':''}">${count} / ${mesa.capacidad_max}</span>
         </div>
         <div class="t-bar"><div class="t-bar-fill${isFull?' full':''}" style="width:${pct}%"></div></div>
       </div>
