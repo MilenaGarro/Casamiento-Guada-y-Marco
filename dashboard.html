@@ -2008,7 +2008,7 @@ async function loadMensajitos(){
   let data=null,error=null;
   try{
     const res=await db.from('mensajes')
-      .select('id,mensaje,created_at,invitado:invitado_id(nombre,apellido)')
+      .select('id,mensaje,created_at,nombre_libre,invitado:invitado_id(nombre,apellido)')
       .order('created_at',{ascending:false});
     data=res.data;error=res.error;
   }catch(e){error=e;}
@@ -2023,7 +2023,8 @@ async function loadMensajitos(){
   const rots=['rot-m3','rot-m2','rot-m1','rot-0','rot-p1','rot-p2','rot-p3'];
   const sizes=['note-sm','note-sm','note-md','note-md','note-lg','note-sm','note-md'];
   document.getElementById('mensajitos-list').innerHTML=data.map((m,i)=>{
-    const nombre=m.invitado?(m.invitado.nombre+' '+m.invitado.apellido):'Anónimo';
+    const nombreInvitado=m.invitado?(m.invitado.nombre+' '+(m.invitado.apellido||'')).trim():'';
+    const nombre=nombreInvitado||m.nombre_libre||'Anónimo';
     const fecha=new Date(m.created_at).toLocaleDateString('es-AR',{day:'2-digit',month:'long'});
     const rot=rots[i%rots.length];
     const paper='paper-'+(i%6);
