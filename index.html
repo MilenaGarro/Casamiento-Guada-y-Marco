@@ -1092,6 +1092,50 @@
     }
     .menor-chip button:hover { color: rgba(255,255,255,0.9); }
 
+    /* ——— TYPEAHEAD ACOMPAÑANTE ——— */
+    .comp-search-wrap {
+      position: relative;
+    }
+    .comp-search-wrap input {
+      width: 100%;
+    }
+    .comp-spin {
+      display: none;
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.15);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    .comp-search-wrap.loading .comp-spin { display: block; }
+    .comp-results-list {
+      display: none;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .comp-results-list.visible { display: block; }
+    .comp-result-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      font-family: var(--ff-sans);
+      font-size: 13px;
+      color: rgba(255,255,255,0.85);
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      transition: background 0.15s;
+    }
+    .comp-result-item:last-child { border-bottom: none; }
+    .comp-result-item:hover { background: rgba(255,255,255,0.08); }
+    .comp-result-item svg { flex-shrink: 0; color: var(--gold-lt); }
+
   </style>
 </head>
 <body>
@@ -1290,13 +1334,6 @@
         </div>
       </div>
 
-      <!-- DIETARY RESTRICTIONS (main guest) -->
-      <div class="form-group" id="dietary-group" style="display:none;">
-        <label class="form-label">¿Alguna restricción alimentaria?</label>
-        <input type="text" class="form-input" id="dietary-input" placeholder="Ej: vegetariana, celiaco, alergia a mariscos…" />
-        <small style="color:rgba(255,255,255,0.3); font-size:11px; margin-top:4px;">Dejá en blanco si no tenés ninguna.</small>
-      </div>
-
       <!-- COMPANION CHECKBOX -->
       <div id="companion-check-group" style="display:none;">
         <label class="companion-check-label" id="companion-check-label">
@@ -1312,19 +1349,24 @@
       <div class="companion-detail-block" id="companion-detail-block">
         <!-- Chip view: acompañante conocido (en DB) -->
         <div id="companion-chip-view" style="display:none; flex-direction:column; gap:8px;">
-          <div class="menor-chip" style="width:fit-content;">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-              <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-            </svg>
-            <span id="companion-chip-name"></span>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div class="menor-chip" style="width:fit-content;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+              </svg>
+              <span id="companion-chip-name"></span>
+            </div>
+            <button type="button" onclick="switchToFreeComp()" style="background:none;border:none;cursor:pointer;color:rgba(255,255,255,.45);font-family:var(--ff-sans);font-size:11px;padding:0;text-decoration:underline;text-underline-offset:3px;">
+              Cambiar
+            </button>
           </div>
           <div class="menor-chip-dietary">
-            <label>Restricción alimentaria (opcional)</label>
+            <label style="text-transform:none; letter-spacing:0; font-size:11px;">Restricción alimentaria (opcional)</label>
             <input type="text" class="form-input" id="companion-dietary"
               placeholder="Ej: celiaca, alergia a nueces…" />
           </div>
         </div>
-        <!-- Free view: buscar acompañante existente en DB -->
+        <!-- Free view: buscar acompañante en DB o crear nuevo -->
         <div id="companion-free-view" style="display:none; flex-direction:column; gap:14px;">
           <div class="comp-search-wrap" id="comp-search-wrap">
             <input type="text" class="form-input" id="comp-search-input"
@@ -1342,6 +1384,18 @@
               </button>
             </div>
           </div>
+          <!-- Crear nuevo invitado si no existe -->
+          <div id="comp-create-block" style="display:none; flex-direction:column; gap:8px;">
+            <small style="color:rgba(255,255,255,.45);font-size:11px;">¿No lo encontrás? Ingresá sus datos:</small>
+            <div style="display:flex; gap:8px;">
+              <input type="text" class="form-input" id="comp-new-nombre" placeholder="Nombre" autocomplete="off" style="flex:1;" />
+              <input type="text" class="form-input" id="comp-new-apellido" placeholder="Apellido" autocomplete="off" style="flex:1;" />
+            </div>
+            <button type="button" onclick="createAndSelectComp()" style="align-self:flex-start; background:var(--burgundy); color:#fff; border:none; border-radius:8px; padding:9px 16px; font-size:12px; font-family:var(--ff-sans); cursor:pointer; display:flex; align-items:center; gap:6px;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Agregar acompañante
+            </button>
+          </div>
           <div class="form-group" id="comp-dietary-group" style="display:none;">
             <label class="form-label">¿Alguna restricción alimentaria?</label>
             <input type="text" class="form-input" id="companion-dietary-free" placeholder="Ej: celiaca, alergia a nueces…" />
@@ -1351,18 +1405,10 @@
             Buscá a tu acompañante por nombre o apellido.
           </small>
         </div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">¿Alguna restricción alimentaria?</label>
-            <input type="text" class="form-input" id="companion-dietary-free" placeholder="Ej: celiaca, alergia a nueces…" />
-            <small style="color:rgba(255,255,255,0.3); font-size:11px; margin-top:4px;">Dejá en blanco si no tiene ninguna.</small>
-          </div>
-        </div>
       </div>
 
-
       <!-- MENORES A CARGO -->
-      <div id="menores-check-group" style="display:none;">
+      <div id="menores-check-group" style="display:none; margin-top:12px;">
         <label class="companion-check-label" id="menores-check-label">
           <input type="checkbox" id="menores-checkbox" onchange="toggleMenoresFields(this.checked)" />
           <span class="companion-check-box">
@@ -1400,6 +1446,13 @@
             Buscá por nombre o apellido. Solo aparecen los menores ya registrados en la lista de invitados.
           </small>
         </div>
+      </div>
+
+      <!-- DIETARY RESTRICTIONS (main guest) -->
+      <div class="form-group" id="dietary-group" style="display:none;">
+        <label class="form-label">¿Alguna restricción alimentaria?</label>
+        <input type="text" class="form-input" id="dietary-input" placeholder="Ej: vegetariana, celiaco, alergia a mariscos…" />
+        <small style="color:rgba(255,255,255,0.3); font-size:11px; margin-top:4px;">Dejá en blanco si no tenés ninguna.</small>
       </div>
 
       <!-- SUBMIT -->
@@ -1471,6 +1524,10 @@
       <div class="mw-rule"></div>
       <p class="mw-body">Un deseo, una anécdota, unas palabras de amor.</p>
       <form class="wishes-form" id="wishes-form" onsubmit="submitWish(event)">
+        <div id="wish-name-group" style="display:none; flex-direction:column; gap:4px; width:100%;">
+          <input type="text" id="wish-name" class="wishes-textarea" placeholder="Tu nombre *" maxlength="80"
+            style="min-height:unset; padding:12px 16px; border-radius:12px;" required />
+        </div>
         <textarea class="wishes-textarea" id="wish-text" placeholder="Escribí tu mensaje acá…" maxlength="400"></textarea>
         <button type="submit" class="wishes-submit" id="wish-btn" title="Enviar">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
@@ -1552,23 +1609,47 @@ window.addEventListener('DOMContentLoaded', () => {
   async function searchCompInvitados(q) {
     const wrap = document.getElementById('comp-search-wrap');
     const list = document.getElementById('comp-results-list');
+    const createBlock = document.getElementById('comp-create-block');
     wrap.classList.add('loading');
+    // Buscar con la primera palabra para mayor cobertura, luego filtrar client-side
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const firstWord = words[0];
     const { data, error } = await db.from('invitados')
       .select('id,nombre,apellido')
-      .or(`nombre.ilike.%${q}%,apellido.ilike.%${q}%`)
+      .or(`nombre.ilike.%${firstWord}%,apellido.ilike.%${firstWord}%`)
       .neq('id', currentGuest?.id ?? -1)
-      .limit(5);
+      .limit(20);
     wrap.classList.remove('loading');
-    if (error || !data || !data.length) {
-      list.innerHTML = '<div class="comp-result-empty">Sin resultados.</div>';
-      list.classList.add('visible'); return;
+    // Filtrar client-side por todas las palabras
+    const filtered = (data || []).filter(g => {
+      const full = `${g.nombre} ${g.apellido || ''}`.toLowerCase();
+      return words.every(w => full.includes(w));
+    });
+    if (error || !filtered.length) {
+      list.innerHTML = '';
+      list.classList.remove('visible');
+      createBlock.style.display = 'flex';
+      return;
     }
-    list.innerHTML = data.map(g => `
+    createBlock.style.display = 'none';
+    list.innerHTML = filtered.slice(0,5).map(g => `
       <div class="comp-result-item" onclick='selectCompGuest(${JSON.stringify(g)})'>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
         ${g.apellido ? g.apellido + ', ' : ''}${g.nombre}
       </div>`).join('');
     list.classList.add('visible');
+  }
+
+  async function createAndSelectComp() {
+    const nombre   = document.getElementById('comp-new-nombre').value.trim();
+    const apellido = document.getElementById('comp-new-apellido').value.trim();
+    if (!nombre) { document.getElementById('comp-new-nombre').focus(); return; }
+    const { data, error } = await db.from('invitados')
+      .insert({ nombre, apellido: apellido || null, asistencia_status: 'pendiente' })
+      .select('id,nombre,apellido').single();
+    if (error || !data) { showToast('No se pudo agregar el acompañante.'); return; }
+    document.getElementById('comp-create-block').style.display = 'none';
+    selectCompGuest(data);
   }
 
   function selectCompGuest(guest) {
@@ -1592,12 +1673,23 @@ window.addEventListener('DOMContentLoaded', () => {
     document.getElementById('comp-dietary-group').style.display = 'none';
     document.getElementById('comp-search-hint').style.display = 'block';
     document.getElementById('companion-dietary-free').value = '';
+    document.getElementById('comp-create-block').style.display = 'none';
+    document.getElementById('comp-new-nombre').value = '';
+    document.getElementById('comp-new-apellido').value = '';
   }
 
 async function loadGuestFromURL() {
   const params = new URLSearchParams(window.location.search);
   const guestId = params.get('id');
-  if (!guestId) return;
+  if (!guestId) {
+    // Sin ID: ocultar sección de confirmación
+    const rsvpSection = document.getElementById('rsvp');
+    if (rsvpSection) rsvpSection.style.display = 'none';
+    // Mostrar campo nombre en el formulario de mensajitos
+    const nameField = document.getElementById('wish-name-group');
+    if (nameField) nameField.style.display = 'flex';
+    return;
+  }
 
   const { data, error } = await db
     .from('invitados')
@@ -1659,10 +1751,12 @@ function handleAttendanceChange(radio) {
   if (!attending) {
     // Reset companion when switching to "No voy"
     document.getElementById('companion-checkbox').checked = false;
-    document.getElementById('companion-detail-block').classList.remove('visible');
+    toggleCompanionFields(false);
   } else if (companionGuest) {
     document.getElementById('companion-check-text').textContent =
-      `Asisto con ${companionGuest.nombre} ${companionGuest.apellido}`;
+      `Asisto con ${companionGuest.nombre} ${companionGuest.apellido || ''}`.trim();
+    document.getElementById('companion-checkbox').checked = true;
+    toggleCompanionFields(true);
   } else {
     document.getElementById('companion-check-text').textContent = 'Asisto con acompañante';
   }
@@ -1697,6 +1791,14 @@ function toggleCompanionFields(checked) {
     chipView.style.display = 'none';
     freeView.style.display = 'none';
   }
+}
+
+function switchToFreeComp() {
+  companionGuest = null;
+  document.getElementById('companion-check-text').textContent = 'Asisto con acompañante';
+  document.getElementById('companion-chip-view').style.display = 'none';
+  document.getElementById('companion-free-view').style.display = 'flex';
+  clearCompSearch();
 }
 
 /* ——— COMPANION DIETARY VISIBILITY ——— */
@@ -2121,11 +2223,22 @@ async function submitWish(e) {
   btn.disabled = true;
   btn.style.opacity = '.5';
 
+  // Si no hay invitado identificado, el nombre es obligatorio
+  const nameInput = document.getElementById('wish-name');
+  if (!currentGuest?.id) {
+    const nombre = nameInput?.value.trim();
+    if (!nombre) { nameInput?.focus(); btn.disabled = false; btn.style.opacity = ''; return; }
+  }
+
   const payload = {
     mensaje:    text,
     created_at: new Date().toISOString(),
   };
-  if (currentGuest?.id) payload.invitado_id = currentGuest.id;
+  if (currentGuest?.id) {
+    payload.invitado_id = currentGuest.id;
+  } else if (nameInput?.value.trim()) {
+    payload.nombre_libre = nameInput.value.trim();
+  }
 
   const { error } = await db.from('mensajes').insert([payload]);
 
