@@ -366,9 +366,9 @@
     /* ══ MODALS ══ */
     .modal-overlay{position:fixed;inset:0;background:rgba(26,26,26,.4);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
     .modal-overlay.open{opacity:1;visibility:visible}
-    .modal,.kpi-modal{background:#fff;border:1px solid var(--cream-border);border-radius:12px;width:100%;max-width:500px;max-height:88vh;overflow-y:auto;transform:translateY(14px);transition:transform .25s;box-shadow:0 20px 60px rgba(26,26,26,.15)}
-    .modal-overlay.open .modal,.modal-overlay.open .kpi-modal{transform:translateY(0)}
-    .kpi-modal{max-width:520px;display:flex;flex-direction:column;overflow:hidden}
+    .modal,.kpi-modal{background:#fff;border:1px solid var(--cream-border);border-radius:12px;width:100%;max-width:500px;max-height:82vh;overflow-y:auto;transform:scale(.96) translateY(8px);transition:transform .28s cubic-bezier(.34,1.4,.64,1),opacity .22s;opacity:0;box-shadow:0 20px 60px rgba(26,26,26,.15)}
+    .modal-overlay.open .modal,.modal-overlay.open .kpi-modal{transform:scale(1) translateY(0);opacity:1}
+    .kpi-modal{max-width:420px;width:90%;display:flex;flex-direction:column;overflow:hidden;border-radius:16px}
     .modal-hdr{padding:24px 24px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
     .modal-title{font-family:var(--ff-serif);font-size:26px;font-weight:300;font-style:italic;color:var(--black)}
     .modal-sub{font-size:11px;color:var(--gray);letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
@@ -554,10 +554,11 @@
       .table-footer{margin:0 12px 12px;border-radius:0 0 8px 8px;flex-wrap:wrap;gap:6px}
 
       /* Modal full-screen en mobile */
-      .modal-overlay{padding:0;align-items:flex-end}
-      .modal,.kpi-modal{max-width:100%;border-radius:16px 16px 0 0;max-height:92vh}
+      .modal-overlay:not(#kpi-overlay){padding:0;align-items:flex-end}
+      .modal{max-width:100%;border-radius:16px 16px 0 0;max-height:92vh}
       .mm-box{border-radius:16px 16px 0 0;max-width:100%}
       #mesa-modal{align-items:flex-end;padding:0}
+      #kpi-overlay{align-items:center;padding:20px}
 
       /* Mesas: layout apilado con tabs */
       .mesa-tabs{display:flex}
@@ -593,6 +594,13 @@
     .md-empty{text-align:center;padding:36px 20px;color:var(--gray-lt);font-family:var(--ff-serif);font-style:italic;font-size:15px}
     #mesa-detail-edit-btn{margin:14px 20px;padding:10px;background:var(--burgundy);color:#fff;border:none;border-radius:6px;font-family:var(--ff-sans);font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background .15s;flex-shrink:0}
     #mesa-detail-edit-btn:hover{background:var(--burgundy-lt)}
+
+    .status-pills{display:flex;gap:8px}
+    .status-pill{flex:1;padding:9px 6px;border:1px solid var(--cream-border);border-radius:6px;background:var(--cream);color:var(--gray);font-family:var(--ff-sans);font-size:12px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:all .15s;text-align:center}
+    .status-pill:hover{border-color:var(--charcoal);color:var(--black)}
+    .status-pill.sel-pendiente{border-color:var(--gold);color:var(--gold);background:rgba(196,160,68,.08)}
+    .status-pill.sel-asiste{border-color:var(--verde);color:var(--verde);background:rgba(61,99,85,.08)}
+    .status-pill.sel-no_asiste{border-color:#c0392b;color:#c0392b;background:rgba(192,57,43,.07)}
   </style>
 </head>
 <body>
@@ -679,11 +687,12 @@
         <div class="fg"><label class="fl">Apellido</label><input class="fi" type="text" id="edit-apellido" placeholder="Apellido"/></div>
       </div>
       <div class="fg"><label class="fl">Estado</label>
-        <select class="fs" id="edit-status">
-          <option value="pendiente">Pendiente</option>
-          <option value="asiste">Asiste</option>
-          <option value="no_asiste">No asiste</option>
-        </select>
+        <div class="status-pills">
+          <button type="button" class="status-pill" data-val="pendiente" onclick="setStatusPill('edit','pendiente')">Pendiente</button>
+          <button type="button" class="status-pill" data-val="asiste" onclick="setStatusPill('edit','asiste')">Asiste</button>
+          <button type="button" class="status-pill" data-val="no_asiste" onclick="setStatusPill('edit','no_asiste')">No asiste</button>
+        </div>
+        <input type="hidden" id="edit-status" value="pendiente"/>
       </div>
       <div class="fg"><label class="fl">Restricción alimentaria</label><input class="fi" type="text" id="edit-diet" placeholder="Ninguna"/></div>
       <div class="fg"><label class="fl">WhatsApp</label><input class="fi" type="tel" id="edit-whatsapp" placeholder="Ej: 541155556666 (con código de país)"/></div>
@@ -760,12 +769,13 @@
         <div class="fg"><label class="fl">Nombre *</label><input class="fi" type="text" id="add-nombre" placeholder="Nombre"/></div>
         <div class="fg"><label class="fl">Apellido *</label><input class="fi" type="text" id="add-apellido" placeholder="Apellido"/></div>
       </div>
-      <div class="fg"><label class="fl">Estado inicial</label>
-        <select class="fs" id="add-status">
-          <option value="pendiente">Pendiente</option>
-          <option value="asiste">Asiste</option>
-          <option value="no_asiste">No asiste</option>
-        </select>
+      <div class="fg"><label class="fl">Estado</label>
+        <div class="status-pills">
+          <button type="button" class="status-pill" data-val="pendiente" onclick="setStatusPill('add','pendiente')">Pendiente</button>
+          <button type="button" class="status-pill" data-val="asiste" onclick="setStatusPill('add','asiste')">Asiste</button>
+          <button type="button" class="status-pill" data-val="no_asiste" onclick="setStatusPill('add','no_asiste')">No asiste</button>
+        </div>
+        <input type="hidden" id="add-status" value="pendiente"/>
       </div>
       <div class="fg"><label class="fl">Restricción alimentaria</label><input class="fi" type="text" id="add-diet" placeholder="Dejar en blanco si no tiene"/></div>
       <div class="fg"><label class="fl">WhatsApp</label><input class="fi" type="tel" id="add-whatsapp" placeholder="Ej: 541155556666 (con código de país)"/></div>
@@ -1231,6 +1241,13 @@ function goPage(p){const pages=Math.ceil(filtered.length/PAGE);if(p<1||p>pages)r
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
 /* Edit modal */
+function setStatusPill(prefix, val){
+  document.getElementById(prefix+'-status').value=val;
+  document.querySelectorAll('#'+(prefix==='edit'?'edit-overlay':'add-overlay')+' .status-pill').forEach(b=>{
+    b.classList.remove('sel-pendiente','sel-asiste','sel-no_asiste');
+    if(b.dataset.val===val) b.classList.add('sel-'+val);
+  });
+}
 function openEditModal(id){
   const g=all.find(x=>x.id===id);if(!g)return;
   editingGuest=g;
@@ -1238,7 +1255,7 @@ function openEditModal(id){
   document.getElementById('edit-sub').textContent=g.asistencia_status==='asiste'?'Asiste':g.asistencia_status==='no_asiste'?'No asiste':'Pendiente';
   document.getElementById('edit-nombre').value=g.nombre||'';
   document.getElementById('edit-apellido').value=g.apellido||'';
-  document.getElementById('edit-status').value=g.asistencia_status||'pendiente';
+  document.getElementById('edit-status').value=g.asistencia_status||'pendiente';setStatusPill('edit',g.asistencia_status||'pendiente');
   document.getElementById('edit-diet').value=g.indicaciones_alimentarias||'';
   document.getElementById('edit-whatsapp').value=g.whatsapp||'';
   const waModalBtn=document.getElementById('edit-wa-btn');
@@ -1404,7 +1421,7 @@ function openAddModal(){
   document.getElementById('add-comp-chip-row').style.display='none';
   document.getElementById('add-comp-search-block').style.display='block';
   document.getElementById('add-comp-search').value='';
-  document.getElementById('add-status').value='pendiente';
+  document.getElementById('add-status').value='pendiente';setStatusPill('add','pendiente');
   document.getElementById('add-has-comp').checked=false;
   document.getElementById('add-comp').style.display='none';
   document.getElementById('add-es-menor').checked=false;
