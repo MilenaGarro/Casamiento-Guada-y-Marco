@@ -1277,7 +1277,7 @@
 
     <!-- alias pill -->
     <div style="display:inline-flex; align-items:center; gap:10px; background:var(--cream-dark); border:1px solid rgba(107,26,42,.15); border-radius:100px; padding:12px 16px 12px 20px;">
-      <span id="alias-text" style="font-family:var(--ff-sans); font-size:13px; font-weight:500; color:var(--burgundy); letter-spacing:.03em; white-space:nowrap;">guada.marco.casamiento</span>
+      <span id="alias-text" style="font-family:var(--ff-sans); font-size:13px; font-weight:500; color:var(--burgundy); letter-spacing:.03em; white-space:nowrap;">guada.marco.boda</span>
       <button onclick="copyAlias()" id="copy-btn" title="Copiar alias" style="background:var(--burgundy); border:none; cursor:pointer; color:var(--cream); width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:background .2s;">
         <svg id="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <rect x="9" y="9" width="13" height="13" rx="2"/>
@@ -1397,7 +1397,7 @@
             </button>
           </div>
           <div class="form-group" id="comp-dietary-group" style="display:none;">
-            <label class="form-label">¿Alguna restricción alimentaria?</label>
+            <label style="font-size:11px;color:rgba(255,255,255,0.3);margin-bottom:4px;display:block;">Restricción alimentaria (opcional)</label>
             <input type="text" class="form-input" id="companion-dietary-free" placeholder="Ej: celiaca, alergia a nueces…" />
             <small style="color:rgba(255,255,255,0.3); font-size:11px; margin-top:4px;">Dejá en blanco si no tiene ninguna.</small>
           </div>
@@ -1865,12 +1865,24 @@ function buildCalendarURL() {
   try {
     const companionChecked = document.getElementById('companion-checkbox')?.checked;
 
+    // Determinar acompañante final: pre-asignado o seleccionado por búsqueda
+    const finalComp = (attending === 'asiste' && companionChecked)
+      ? (companionGuest || selectedCompGuest)
+      : null;
+
+    const compDietary = document.getElementById('companion-dietary')?.value?.trim()
+      || document.getElementById('companion-dietary-free')?.value?.trim()
+      || null;
+
+    // Payload principal — incluye acompanante_id para que quede en un solo request
     const updatePayload = {
       asistencia_status:         attending,
-      indicaciones_alimentarias: document.getElementById('dietary-input')?.value || null,
-      mensaje:                   null,
+      indicaciones_alimentarias: document.getElementById('dietary-input')?.value?.trim() || null,
       rsvp_at:                   new Date().toISOString(),
+      acompanante_id:            finalComp ? finalComp.id : (!companionChecked && companionGuest ? null : undefined),
     };
+    // Supabase ignora claves undefined, pero null las envía → limpiar undefined
+    if (updatePayload.acompanante_id === undefined) delete updatePayload.acompanante_id;
 
     const { error } = await db
       .from('invitados')
@@ -1878,63 +1890,38 @@ function buildCalendarURL() {
       .eq('id', currentGuest.id);
 
     if (error) {
+      console.error('Error al guardar invitado principal:', error);
       showToast('❌ Error al guardar. Intentá de nuevo.');
       resetBtn();
       return;
     }
 
-    // Acompañante conocido (en DB)
-    if (companionGuest && companionChecked) {
-      await db.from('invitados').update({
+    // Confirmar asistencia del acompañante seleccionado
+    if (finalComp) {
+      const { error: compError } = await db.from('invitados').update({
         asistencia_status:         'asiste',
-        indicaciones_alimentarias: document.getElementById('companion-dietary')?.value || null,
-        rsvp_at:                   new Date().toISOString(),
-      }).eq('id', companionGuest.id);
-    } else if (companionGuest && !companionChecked && attending === 'asiste') {
-      await db.from('invitados')
-        .update({ asistencia_status: 'no_asiste', rsvp_at: new Date().toISOString() })
-        .eq('id', companionGuest.id);
-    }
-    // Acompañante seleccionado por typeahead (ya existe en DB)
-    if (!companionGuest && companionChecked && attending === 'asiste' && selectedCompGuest) {
-      const compDietary = document.getElementById('companion-dietary-free')?.value || null;
-      await db.from('invitados').update({
-        asistencia_status: 'asiste',
         indicaciones_alimentarias: compDietary,
-        rsvp_at: new Date().toISOString(),
-      }).eq('id', selectedCompGuest.id);
+        rsvp_at:                   new Date().toISOString(),
+      }).eq('id', finalComp.id);
+      if (compError) console.error('Error al guardar acompañante:', compError);
+    } else if (!companionChecked && companionGuest) {
+      // Desmarcó el checkbox → el acompañante pre-asignado no asiste
       await db.from('invitados').update({
-        acompanante_id: selectedCompGuest.id,
-      }).eq('id', currentGuest.id);
+        asistencia_status: 'no_asiste',
+        rsvp_at:           new Date().toISOString(),
+      }).eq('id', companionGuest.id);
     }
 
-    // Acompañante NUEVO (no estaba en la DB) → INSERT solo con nombre, sin acompanante_id propio
-    if (!companionGuest && companionChecked && attending === 'asiste') {
-      const compNombre   = document.getElementById('comp-nombre')?.value?.trim();
-      const compApellido = document.getElementById('comp-apellido')?.value?.trim() || '';
-      const compDietary  = document.getElementById('companion-dietary')?.value || null;
-      if (compNombre) {
-        const { data: newComp } = await db
-          .from('invitados')
-          .insert({
-            nombre:                    compNombre,
-            apellido:                  compApellido,
-            asistencia_status:         'asiste',
-            indicaciones_alimentarias: compDietary,
-            rsvp_at:                   new Date().toISOString(),
-            // acompanante_id: null — el acompañante no referencia a nadie
-          })
-          .select('id')
-          .single();
-
-        // El invitado ORIGINAL es quien guarda la referencia al acompañante
-        if (newComp?.id) {
-          await db
-            .from('invitados')
-            .update({ acompanante_id: newComp.id })
-            .eq('id', currentGuest.id);
-        }
-      }
+    // Actualizar menores a cargo
+    const menoresChecked = document.getElementById('menores-checkbox')?.checked;
+    if (menoresChecked && selectedMenores.length > 0 && attending === 'asiste') {
+      await Promise.all(selectedMenores.map(m =>
+        db.from('invitados').update({
+          asistencia_status:         'asiste',
+          indicaciones_alimentarias: m.dietary || null,
+          rsvp_at:                   new Date().toISOString(),
+        }).eq('id', m.id)
+      ));
     }
 
     // Mostrar pantalla de éxito
@@ -2129,87 +2116,7 @@ function buildCalendarURL() {
       + '&ctz=' + tz + '&location=' + loc + '&details=' + details;
   }
 
-  async function submitRSVP(e) {
-  e.preventDefault();
 
-  const btn = document.getElementById('submit-btn');
-  const attending = document.querySelector('input[name="asistencia"]:checked')?.value;
-  if (!attending) return;
-
-  // Guard: without a loaded guest we cannot persist anything
-  if (!currentGuest) {
-    showToast('⚠️ Usá el link personalizado de tu invitación para confirmar.');
-    return;
-  }
-
-  btn.textContent = 'Guardando…';
-  btn.disabled = true;
-
-  try {
-    const companionChecked = document.getElementById('companion-checkbox')?.checked;
-    const acompSinId = (!companionGuest && companionChecked)
-      ? `${document.getElementById('comp-nombre')?.value || ''} ${document.getElementById('comp-apellido')?.value || ''}`.trim()
-      : null;
-
-    const updatePayload = {
-      asistencia_status:         attending,
-      indicaciones_alimentarias: document.getElementById('dietary-input')?.value || null,
-      mensaje:                   null,
-      rsvp_at:                   new Date().toISOString(),
-    };
-
-    const { error } = await db
-      .from('invitados')
-      .update(updatePayload)
-      .eq('id', currentGuest.id);
-
-    if (error) {
-      showToast('❌ Error al guardar. Intentá de nuevo.');
-      resetBtn();
-      return;
-    }
-
-    // Actualizar acompañante conocido (si aplica y el checkbox fue tildado)
-    if (companionGuest && companionChecked) {
-      await db
-        .from('invitados')
-        .update({
-          asistencia_status:         'asiste',
-          indicaciones_alimentarias: document.getElementById('companion-dietary')?.value || null,
-          rsvp_at:                   new Date().toISOString(),
-        })
-        .eq('id', companionGuest.id);
-    } else if (companionGuest && !companionChecked && attending === 'asiste') {
-      // Companion won't attend
-      await db
-        .from('invitados')
-        .update({ asistencia_status: 'no_asiste', rsvp_at: new Date().toISOString() })
-        .eq('id', companionGuest.id);
-    }
-
-    // Actualizar menores a cargo (solo update, nunca insert)
-    const menoresChecked = document.getElementById('menores-checkbox')?.checked;
-    if (menoresChecked && selectedMenores.length > 0 && attending === 'asiste') {
-      await Promise.all(selectedMenores.map(m =>
-        db.from('invitados')
-          .update({
-            asistencia_status: 'asiste',
-            indicaciones_alimentarias: m.dietary || null,
-            rsvp_at: new Date().toISOString(),
-          })
-          .eq('id', m.id)
-      ));
-    }
-
-    // Mostrar pantalla de éxito
-    showSuccess(attending);
-
-  } catch (err) {
-    console.error('RSVP error:', err);
-    showToast('❌ Ocurrió un error inesperado. Intentá de nuevo.');
-    resetBtn();
-  }
-}
 
 
 /* ——— MURO DE DESEOS (front only) ——— */
