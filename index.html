@@ -1526,13 +1526,25 @@
       <form class="wishes-form" id="wishes-form" onsubmit="submitWish(event)">
         <div id="wish-name-group" style="display:none; flex-direction:column; gap:4px; width:100%;">
           <input type="text" id="wish-name" class="wishes-textarea" placeholder="Tu nombre *" maxlength="80"
-            style="min-height:unset; padding:12px 16px; border-radius:12px;" required />
+            style="min-height:unset; padding:12px 16px; border-radius:12px;" />
         </div>
         <textarea class="wishes-textarea" id="wish-text" placeholder="Escribí tu mensaje acá…" maxlength="400"></textarea>
         <button type="submit" class="wishes-submit" id="wish-btn" title="Enviar">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
         </button>
       </form>
+
+      <!-- Banner éxito mensajito -->
+      <div id="wish-success" style="display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:32px 20px; text-align:center; width:100%; box-sizing:border-box;">
+        <div style="width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+        </div>
+        <p style="font-family:var(--ff-serif); font-size:20px; font-style:italic; color:rgba(255,255,255,0.9); margin:0;">¡Gracias por tu mensaje!</p>
+        <button onclick="resetWishForm()" style="background:none; border:1px solid rgba(255,255,255,0.15); border-radius:100px; padding:8px 20px; font-family:var(--ff-sans); font-size:11px; color:rgba(255,255,255,0.5); cursor:pointer; letter-spacing:0.04em;">
+          Enviar otro
+        </button>
+      </div>
+
       <div class="wishes-wall" id="wishes-wall"></div>
     </div>
 
@@ -2157,18 +2169,20 @@ async function submitWish(e) {
     return;
   }
 
-  // Éxito: feedback visual + limpiar
-  document.getElementById('wish-text').value = '';
-  btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>';
-  btn.style.background = 'var(--verde)';
+  // Éxito: mostrar banner y ocultar form
+  document.getElementById('wishes-form').style.display = 'none';
+  const successBanner = document.getElementById('wish-success');
+  successBanner.style.display = 'flex';
+  btn.disabled = false;
   btn.style.opacity = '';
 
-  setTimeout(() => {
-    btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>';
-    btn.style.background = '';
-    btn.disabled = false;
-  }, 2500);
+}
 
+function resetWishForm() {
+  document.getElementById('wish-text').value = '';
+  if (document.getElementById('wish-name')) document.getElementById('wish-name').value = '';
+  document.getElementById('wish-success').style.display = 'none';
+  document.getElementById('wishes-form').style.display = 'flex';
 }
 
 /* ——— ADD TO CALENDAR ——— */
